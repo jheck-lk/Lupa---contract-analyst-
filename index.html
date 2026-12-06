@@ -122,7 +122,8 @@ mark.ativo{outline:2px solid var(--ink)}
 <script>
 {
 // ====== CONFIGURAÇÃO ======
-const MODELO_GEMINI = "gemini-2.5-flash"; // troque aqui se o Google mudar o nome do modelo
+const MODELO_GEMINI = "gemini-2.5-flash";              // modelo maior ("Análise mais cuidadosa")
+const MODELO_GEMINI_PEQUENO = "gemini-2.5-flash-lite"; // modelo pequeno, usado nas partes. Troque aqui se o Google mudar os nomes
 
 const EXEMPLO = `CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE MARKETING DIGITAL
 
@@ -167,13 +168,27 @@ function mostrarVeredito() {
   $("veredito").innerHTML = `<span class="selo ${cls}">${rotulo}</span><p><strong>${n} ${n === 1 ? "ponto" : "pontos"} para olhar.</strong> ${esc(analise.resumo)}</p>`;
 }
 
+// acha onde um trecho citado pela IA está no contrato (tolera maiúsculas e espaços diferentes)
+function localizar(texto, trecho) {
+  trecho = String(trecho || "").trim();
+  if (trecho.length < 4) return null;
+  const i = texto.indexOf(trecho);
+  if (i >= 0) return { ini: i, fim: i + trecho.length };
+  const palavras = trecho.split(/\s+/).map(p => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  for (const n of [palavras.length, 10, 6]) {
+    if (n > palavras.length) continue;
+    const m = new RegExp(palavras.slice(0, n).join("\\s+"), "i").exec(texto);
+    if (m) return { ini: m.index, fim: m.index + m[0].length };
+  }
+  return null;
+}
+
 // acha cada trecho no contrato e grifa
 function mostrarTexto() {
   const faixas = [];
   analise.pontos.forEach((p, i) => {
-    let ini = contrato.indexOf(p.trecho);
-    if (ini < 0 && p.trecho) ini = contrato.toLowerCase().indexOf(p.trecho.toLowerCase().slice(0, 40));
-    if (ini >= 0) faixas.push({ ini, fim: ini + (contrato.indexOf(p.trecho) >= 0 ? p.trecho.length : Math.min(40, p.trecho.length)), i });
+    const f = localizar(contrato, p.trecho);
+    if (f) faixas.push({ ...f, i });
   });
   faixas.sort((a, b) => a.ini - b.ini);
   let html = "", pos = 0;
@@ -218,24 +233,62 @@ $("btCancelar").onclick = () => { modoEditar(false); render(); $("status").textC
 $("btExemplo").onclick = () => { $("campo").value = EXEMPLO; };
 
 // ====== A IA ======
-function pedido(texto) {
-  return `Você é um assistente que lê contratos para donos de pequenos negócios e MEIs no Brasil, que não são advogados.
-Leia o contrato abaixo e aponte TODAS as cláusulas que podem prejudicar quem vai assinar (a parte mais fraca). Leia o contrato inteiro, até a última cláusula: armadilhas graves costumam ficar no fim.
-Procure principalmente:
-- multas altas, juros ou multas diárias, cobranças sem aviso;
+// Como funciona: o contrato é cortado em partes de mais ou menos uma página, sempre entre
+// cláusulas. Cada parte é lida por uma IA pequena ao mesmo tempo que as outras, e uma leitura
+// extra passa pelo contrato inteiro só procurando os pontos que costumam escapar
+// (foro, arbitragem, assinatura eletrônica, anexos, reajuste, vínculo). No fim, juntamos tudo
+// e tiramos os pontos repetidos.
+const TAM_PARTE = 4000;        // caracteres por parte (mais ou menos uma página)
+const MAX_PONTOS = 25;         // máximo de cards na tela
+const SIMULTANEAS_CLAUDE = 4;  // quantas leituras ao mesmo tempo
+const SIMULTANEAS_GEMINI = 3;  // o Gemini grátis tem limite de pedidos por minuto
+
+const LISTA_RISCOS = `- multas altas, juros ou multas diárias, cobranças sem aviso;
 - renovação automática, aviso prévio longo, rescisão ou alteração só de um lado (escopo, preço, contatos);
 - pagamento muito demorado, aceite "a critério" de uma parte, compensação ou suspensão de pagamento;
+- preço congelado por muito tempo (sem reajuste) ou reajuste decidido só por uma parte;
 - não concorrência, exclusividade, sigilo eterno, cessão de propriedade intelectual (inclusive de criações anteriores);
 - isenção de responsabilidade de uma parte e responsabilidade ilimitada da outra;
 - uso de dados pessoais sem limite (LGPD), renúncia a direitos (trabalhistas, de consumidor, de imagem, de privacidade);
+- declaração de que não existe vínculo de emprego, quando o contrato tem cara de emprego (horário, chefe, exclusividade);
 - assinatura eletrônica sem comprovação (sem IP, certificado ou registro de auditoria) ou que a empresa pode atribuir à pessoa: risco de fraude, trate como risco alto;
 - foro em outra cidade, arbitragem paga só por uma das partes, qualquer coisa que dificulte se defender;
 - custos, equipamentos ou disponibilidade (fim de semana, feriado) jogados só para uma parte;
-- cessão do contrato a terceiros sem concordância, anexos citados que não existem.
-Pode juntar cláusulas ligadas no mesmo ponto.
-Responda SOMENTE com JSON neste formato:
+- cessão do contrato a terceiros sem concordância.`;
+
+const FORMATO = `Responda SOMENTE com JSON neste formato:
 {"nivel":"alto"|"medio"|"baixo","resumo":"uma ou duas frases simples","pontos":[{"trecho":"cópia EXATA de um pedaço curto do contrato","risco":"alto"|"atencao","titulo":"até 7 palavras","explicacao":"uma frase simples, com números quando der","pedir":"o que pedir para mudar"}]}
-Use português simples, sem juridiquês. No máximo 14 pontos, os mais graves primeiro. Não deixe de fora nenhum risco alto.
+Use português simples, sem juridiquês. Se não houver nada, devolva "pontos":[].`;
+
+function pedidoParte(texto, n, total) {
+  return `Você é um assistente que lê contratos para donos de pequenos negócios e MEIs no Brasil, que não são advogados.
+Abaixo está a PARTE ${n} de ${total} de um contrato. As outras partes estão sendo lidas por outros assistentes.
+Leia esta parte inteira, palavra por palavra, até a última linha, e aponte TODAS as cláusulas dela que podem prejudicar quem vai assinar (a parte mais fraca).
+Não aponte coisas que podem estar em outras partes (por exemplo, anexos ou cláusulas que não aparecem aqui).
+Procure principalmente:
+${LISTA_RISCOS}
+${FORMATO}
+No máximo 8 pontos, os mais graves primeiro. Não deixe de fora nenhum risco alto.
+
+PARTE ${n} DE ${total}:
+"""
+${texto}
+"""`;
+}
+
+function pedidoChecagem(texto) {
+  return `Você confere contratos para donos de pequenos negócios e MEIs no Brasil, que não são advogados.
+Outros assistentes já estão lendo o contrato por partes. A sua tarefa é uma CHECAGEM FINAL do contrato inteiro, procurando só estes pontos, que costumam passar despercebidos:
+1. Foro em outra cidade, ou arbitragem (principalmente se for cara ou paga só por um lado).
+2. Assinatura eletrônica sem comprovação (sem IP, certificado ou registro de auditoria), ou que uma parte pode atribuir à outra: risco alto de fraude.
+3. Anexos, documentos ou políticas citados que não estão no texto, ou que uma parte pode mudar sozinha.
+4. Reajuste: preço congelado por muito tempo (por exemplo, 12 meses ou mais sem reajuste), ou reajuste decidido só por uma parte.
+5. Vínculo de emprego: declaração de que não há vínculo, renúncia a direitos trabalhistas, ou regras com cara de emprego (horário fixo, chefe, exclusividade).
+6. Remissão errada: cláusula que manda ver outra cláusula que não existe ou que fala de outro assunto.
+Para cada um que aparecer e puder prejudicar quem assina (a parte mais fraca), crie um ponto. Se um item não aparecer, não invente.
+Dê também o nível geral do contrato INTEIRO (considerando todos os riscos, não só estes) e um resumo geral dele.
+${FORMATO}
+No máximo 8 pontos.
 
 CONTRATO:
 """
@@ -243,38 +296,158 @@ ${texto}
 """`;
 }
 
+// --- dividir o contrato em partes, sempre entre cláusulas ---
+const INICIO_CLAUSULA = /^\s*(cl[áa]usula\b|cap[íi]tulo\b|se[çc][ãa]o\b|anexo\b|par[áa]grafo\b|§|\d+(\.\d+)*\s*[.)\-–:]?\s+\S)/i;
+
+function dividirEmPartes(texto) {
+  // 1) blocos: um bloco começa em cada linha em branco ou em cada linha que abre uma cláusula
+  const blocos = []; let atual = "";
+  for (const linha of texto.split("\n")) {
+    if ((linha.trim() === "" || INICIO_CLAUSULA.test(linha)) && atual.trim()) { blocos.push(atual); atual = ""; }
+    atual += linha + "\n";
+  }
+  if (atual.trim()) blocos.push(atual);
+  // 2) bloco gigante (contrato colado sem quebras de linha): corta no fim das frases
+  const pedacos = [];
+  for (const b of blocos) {
+    if (b.length <= TAM_PARTE) { pedacos.push(b); continue; }
+    let s = "";
+    for (const frase of b.split(/(?<=[.;:])\s+/)) {
+      if (s && s.length + frase.length > TAM_PARTE) { pedacos.push(s); s = ""; }
+      s += frase + " ";
+    }
+    if (s.trim()) pedacos.push(s);
+  }
+  // 3) junta os pedaços em partes de até TAM_PARTE. Cada parte nova repete o último pedaço
+  //    da anterior, para nada se perder na emenda (os repetidos saem depois).
+  const partes = []; let parte = [], tam = 0;
+  for (const p of pedacos) {
+    if (parte.length && tam + p.length > TAM_PARTE) {
+      partes.push(parte.join(""));
+      const ultimo = parte[parte.length - 1];
+      parte = ultimo.length < 800 ? [ultimo] : []; tam = parte.join("").length;
+    }
+    parte.push(p); tam += p.length;
+  }
+  if (parte.length) partes.push(parte.join(""));
+  return partes.map(p => p.trim()).filter(Boolean);
+}
+
+// --- rodar várias leituras ao mesmo tempo, com limite ---
+async function emParalelo(tarefas, limite, aoTerminarUma) {
+  const res = new Array(tarefas.length); let proxima = 0;
+  async function trabalhador() {
+    while (proxima < tarefas.length) {
+      const i = proxima++;
+      try { res[i] = { ok: true, valor: await tarefas[i]() }; }
+      catch (erro) { res[i] = { ok: false, erro }; }
+      aoTerminarUma();
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limite, tarefas.length) }, trabalhador));
+  return res;
+}
+
+// --- juntar os resultados sem repetir ---
+const PESO = { alto: 2, atencao: 1 };
+const ORDEM_NIVEL = ["baixo", "medio", "alto"];
+const semAcento = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+function parecido(a, b) { // quantas palavras importantes os dois títulos têm em comum (0 a 1)
+  const pa = new Set(semAcento(a).match(/[a-z0-9]{4,}/g) || []), pb = new Set(semAcento(b).match(/[a-z0-9]{4,}/g) || []);
+  if (!pa.size || !pb.size) return 0;
+  let comum = 0; pa.forEach(w => pb.has(w) && comum++);
+  return comum / (pa.size + pb.size - comum);
+}
+function mesmoPonto(a, b) {
+  if (a.pos && b.pos) {
+    if (a.pos.ini < b.pos.fim && b.pos.ini < a.pos.fim) return true; // grifam o mesmo pedaço
+    const distancia = Math.max(a.pos.ini, b.pos.ini) - Math.min(a.pos.fim, b.pos.fim);
+    return distancia < 300 && parecido(a.titulo, b.titulo) >= 0.4;    // mesma cláusula, mesmo assunto
+  }
+  const ta = semAcento(a.trecho), tb = semAcento(b.trecho);
+  return parecido(a.titulo, b.titulo) >= 0.6 || (ta.length > 10 && tb.length > 10 && (ta.includes(tb) || tb.includes(ta)));
+}
+function juntar(resultados, texto) {
+  const finais = [];
+  for (const r of resultados) for (const p of r.pontos) {
+    if (!p || !p.titulo) continue;
+    const ponto = { ...p, risco: p.risco === "alto" ? "alto" : "atencao", pos: localizar(texto, p.trecho) };
+    const igual = finais.find(q => mesmoPonto(ponto, q));
+    if (!igual) finais.push(ponto);
+    else if (PESO[ponto.risco] > PESO[igual.risco]) Object.assign(igual, ponto); // fica a versão mais grave
+  }
+  // mais graves primeiro; empatou, na ordem em que aparecem no contrato
+  finais.sort((a, b) => PESO[b.risco] - PESO[a.risco] || (a.pos ? a.pos.ini : 1e9) - (b.pos ? b.pos.ini : 1e9));
+  return finais.slice(0, MAX_PONTOS).map(({ pos, ...p }) => p);
+}
+
 function lerJSON(t) {
   const m = String(t).match(/\{[\s\S]*\}/);
   const d = JSON.parse(m ? m[0] : t);
-  return { nivel: ["alto", "medio", "baixo"].includes(d.nivel) ? d.nivel : "medio", resumo: String(d.resumo || ""), pontos: Array.isArray(d.pontos) ? d.pontos.slice(0, 14) : [] };
+  return { nivel: ORDEM_NIVEL.includes(d.nivel) ? d.nivel : "medio", resumo: String(d.resumo || ""), pontos: Array.isArray(d.pontos) ? d.pontos.slice(0, 14) : [] };
 }
 
-async function perguntarGemini(texto) {
+// --- os motores ---
+const espera = ms => new Promise(r => setTimeout(r, ms));
+function erroCom(codigo, msg) { const e = new Error(msg); e.code = codigo; return e; }
+
+async function perguntarGemini(prompt) {
   let chave = ""; try { chave = localStorage.getItem("lupa-chave") || ""; } catch (e) {}
   if (!chave) throw new Error("Abra o Motor de IA, no fim da página, e salve a sua chave do Gemini.");
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELO_GEMINI}:generateContent?key=${encodeURIComponent(chave)}`, {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ contents: [{ parts: [{ text: pedido(texto) }] }], generationConfig: { responseMimeType: "application/json" } })
-  });
-  if (!r.ok) throw new Error("O Gemini recusou o pedido (erro " + r.status + "). Confira a chave.");
-  const d = await r.json();
-  return lerJSON(d.candidates?.[0]?.content?.parts?.[0]?.text || "");
+  let modelo = $("fundo").checked ? MODELO_GEMINI : MODELO_GEMINI_PEQUENO;
+  for (let tentativa = 0; ; tentativa++) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${encodeURIComponent(chave)}`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } })
+    });
+    if (r.ok) { const d = await r.json(); return lerJSON(d.candidates?.[0]?.content?.parts?.[0]?.text || ""); }
+    // modelo pequeno não existe mais? usa o normal
+    if (r.status === 404 && modelo !== MODELO_GEMINI) { modelo = MODELO_GEMINI; continue; }
+    // limite de pedidos por minuto do plano grátis: espera e tenta de novo
+    if ((r.status === 429 || r.status === 503) && tentativa < 3) { await espera(10000 * 2 ** tentativa); continue; }
+    if (r.status === 429) throw erroCom("rate_limited", "Muitos pedidos agora.");
+    throw new Error("O Gemini recusou o pedido (erro " + r.status + "). Confira a chave.");
+  }
 }
 
-async function perguntarClaude(texto) {
-  const r = await sample(pedido(texto), { modelTier: $("fundo").checked ? "default" : "quick" });
+async function perguntarClaude(prompt) {
+  const r = await sample(prompt, { modelTier: $("fundo").checked ? "default" : "quick" });
   return lerJSON(r.text);
+}
+
+const perguntar = prompt => sample ? perguntarClaude(prompt) : perguntarGemini(prompt);
+
+async function analisar(texto, mostrarProgresso) {
+  const partes = dividirEmPartes(texto);
+  const tarefas = [
+    () => perguntar(pedidoChecagem(texto)), // a checagem final vai primeiro: ela também dá o resumo
+    ...partes.map((p, i) => () => perguntar(pedidoParte(p, i + 1, partes.length)))
+  ];
+  let prontas = 0;
+  mostrarProgresso(partes.length, 0, tarefas.length);
+  const res = await emParalelo(tarefas, sample ? SIMULTANEAS_CLAUDE : SIMULTANEAS_GEMINI,
+    () => mostrarProgresso(partes.length, ++prontas, tarefas.length));
+  const certos = res.filter(r => r.ok).map(r => r.valor);
+  if (!certos.length) throw res[0].erro;
+  const pontos = juntar(certos, texto);
+  let nivel = certos.reduce((n, r) => ORDEM_NIVEL.indexOf(r.nivel) > ORDEM_NIVEL.indexOf(n) ? r.nivel : n, "baixo");
+  if (nivel === "baixo" && pontos.some(p => p.risco === "alto")) nivel = "medio";
+  const resumo = (res[0].ok && res[0].valor.resumo) || certos.find(r => r.nivel === nivel)?.resumo || certos[0].resumo;
+  return { analise: { nivel, resumo, pontos }, falhas: res.filter(r => !r.ok).length, total: tarefas.length };
 }
 
 $("btAnalisar").onclick = async () => {
   const texto = $("campo").value.trim();
   if (texto.length < 80) { $("status").textContent = "Cole o contrato inteiro, ou pelo menos algumas cláusulas."; return; }
-  $("btAnalisar").disabled = true; $("status").textContent = "Lendo o contrato com calma… isso leva uns 20 segundos.";
+  $("btAnalisar").disabled = true;
   $("amostra").hidden = true; $("veredito").textContent = ""; $("notas").innerHTML = "";
   try {
-    analise = sample ? await perguntarClaude(texto) : await perguntarGemini(texto);
-    contrato = texto; $("amostra").hidden = true;
-    modoEditar(false); render(); $("status").textContent = "";
+    const r = await analisar(texto, (partes, prontas, total) => {
+      $("status").textContent = `Lendo o contrato em ${partes} ${partes === 1 ? "parte" : "partes"} ao mesmo tempo… ${prontas} de ${total} leituras prontas.`;
+    });
+    analise = r.analise; contrato = texto;
+    modoEditar(false); render();
+    $("status").textContent = r.falhas ? `Atenção: ${r.falhas} de ${r.total} leituras falharam. O resultado pode estar incompleto; tente de novo daqui a pouco.` : "";
     $("veredito").scrollIntoView({ behavior: "smooth" });
   } catch (e) {
     $("status").textContent = e.code === "not_granted" ? "Sem permissão para usar a IA aqui." : e.code === "rate_limited" ? "Muitos pedidos agora. Tente de novo em alguns minutos." : (e.message || "Não deu para analisar. Tente de novo.");

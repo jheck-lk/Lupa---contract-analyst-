@@ -40,7 +40,7 @@ function montarTopo(usuario) {
   el.className = "topo";
   el.innerHTML = `<div class="wrap">
     <a class="logo" href="/">${LOGO}<span>Lupa de contratos</span></a>
-    <nav class="menu" aria-label="Principal"><a href="/#como">Como funciona</a><a href="/precos/">Preços</a><a href="/#duvidas">Dúvidas</a></nav>
+    <nav class="menu" aria-label="Principal"><a href="/#como">Como funciona</a><a href="/precos/">Preços</a><a href="/#duvidas">Dúvidas</a><a href="/sobre/">Quem somos</a></nav>
     <div class="acoes">${acoes}</div>
   </div>`;
 }
@@ -57,7 +57,7 @@ function montarRodape() {
       </div>
       <div><h4>Produto</h4><ul><li><a href="/app/">Analisar contrato</a></li><li><a href="/precos/">Preços</a></li><li><a href="/#como">Como funciona</a></li></ul></div>
       <div><h4>Conta</h4><ul><li><a href="/entrar/">Entrar</a></li><li><a href="/criar-conta/">Criar conta</a></li><li><a href="/conta/">Minha conta</a></li></ul></div>
-      <div><h4>Ajuda</h4><ul><li><a href="/#duvidas">Dúvidas frequentes</a></li><li><a href="/contato/">Contato</a></li><li><a href="/termos.html">Termos de Uso</a></li><li><a href="/privacidade.html">Privacidade</a></li></ul></div>
+      <div><h4>Ajuda</h4><ul><li><a href="/sobre/">Quem somos</a></li><li><a href="/#duvidas">Dúvidas frequentes</a></li><li><a href="/contato/">Contato</a></li><li><a href="/termos.html">Termos de Uso</a></li><li><a href="/privacidade.html">Privacidade</a></li></ul></div>
     </div>
     <div class="base"><span>[RAZÃO SOCIAL], CNPJ [NÚMERO]</span><span>Pagamentos processados pelo Mercado Pago</span></div>
   </div>`;

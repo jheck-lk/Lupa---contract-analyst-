@@ -17,6 +17,7 @@
   --rosaTinta:light-dark(#a3185a,#ffa9cf);
   --serif:"Literata",Georgia,serif;
   --sans:"Schibsted Grotesk",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}

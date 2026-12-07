@@ -15,6 +15,7 @@
   --amarelo:light-dark(#f2dd3f,#6e6200);
   --rosa:light-dark(#ff8fbf,#7c2550);
   --rosaTinta:light-dark(#a3185a,#ffa9cf);
+  --amareloTinta:light-dark(#6f5800,#f2dd3f);
   --serif:"Literata",Georgia,serif;
   --sans:"Schibsted Grotesk",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}

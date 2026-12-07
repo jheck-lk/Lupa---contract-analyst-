@@ -18,13 +18,15 @@
 .topo h1{font-size:clamp(34px,5vw,52px);font-weight:500;letter-spacing:-.02em}
 .topo p{margin:12px 0 0;color:var(--suave);max-width:56ch}
 .topo .primario{margin-top:22px;min-height:54px;padding:0 26px;font-size:17px}
+@media(max-width:600px){.topo{padding-block:8px 20px}.topo h1{font-size:30px}.topo p{font-size:16px;margin-top:8px}.topo .primario{margin-top:16px;width:100%}.barra{min-height:56px}}
 
-.veredito{display:flex;gap:14px 18px;align-items:baseline;flex-wrap:wrap;padding-block:18px 6px;border-top:1.5px solid var(--tinta)}
-.selo{flex:none;font:600 22px/1.2 var(--serif);padding:0 4px;border-radius:2px}
-.selo.alto{background:linear-gradient(transparent 50%,var(--rosa) 50%)}
-.selo.medio{background:linear-gradient(transparent 50%,var(--amarelo) 50%)}
-.selo.baixo{background:linear-gradient(transparent 50%,light-dark(#bcd0ff,#2a3d78) 50%)}
-.veredito p{margin:0;flex:1 1 320px;font-size:17px}
+.veredito{padding-block:20px 4px;border-top:1.5px solid var(--tinta)}
+.veredito .nivel{font:600 clamp(26px,4vw,34px)/1.1 var(--serif);margin:0}
+.placar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;padding:6px 12px 6px 8px;border-radius:999px;background:var(--folha);border:1px solid var(--linha)}
+.chip::before{content:"";width:18px;height:12px;border-radius:2px;background:var(--cor)}
+.chip.alto{--cor:var(--rosa)}.chip.atencao{--cor:var(--amarelo)}.chip.oculto{--cor:var(--linha)}
+.veredito .resumo{margin:14px 0 0;font-size:17px;max-width:70ch}
 .aviso-ia{font-size:14px;color:var(--suave);margin:4px 0 22px;max-width:70ch}
 
 .mesa{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;padding-bottom:56px}
@@ -44,21 +46,25 @@ mark.ativo{outline:2px solid var(--tinta);outline-offset:1px}
 .status:empty{margin:0}
 .entrar-aqui{margin-top:14px}
 
-.notas{display:grid;gap:22px;position:sticky;top:16px}
-@media(max-width:880px){.notas{position:static;order:-1}}
-.notas h2{font-size:24px;font-weight:500}
-.nota{border-left:3px solid var(--caneta);padding:2px 0 2px 14px;scroll-margin-top:16px;cursor:pointer;color:var(--caneta)}
-.nota.alto{border-left-color:var(--rosaTinta);color:var(--rosaTinta)}
-.nota.ativo{border-left-width:6px;padding-left:11px}
-.nota .tag{font-size:14px;font-weight:600}
-.nota h3{font:600 19px/1.25 var(--serif);color:var(--tinta);margin-top:2px}
-.nota p{margin:6px 0 0;color:var(--tinta)}
-.nota .pedir{color:var(--suave);font-size:15px}
-.nota .pedir strong{color:var(--tinta);font-weight:600}
+.notas{display:grid;gap:14px;align-content:start}
+@media(max-width:880px){.notas{order:-1}}
+.notas h2{font-size:24px;font-weight:500;margin-bottom:2px}
+.nota{background:var(--folha);border-radius:6px;padding:16px 18px;box-shadow:0 1px 0 var(--linha);border-left:5px solid var(--amarelo);scroll-margin-top:16px;cursor:pointer}
+.nota.alto{border-left-color:var(--rosa)}
+.nota.ativo{box-shadow:0 0 0 2px var(--tinta)}
+.nota .tag{font-size:14px;font-weight:650;color:var(--amareloTinta)}
+.nota.alto .tag{color:var(--rosaTinta)}
+.nota h3{font:600 20px/1.25 var(--serif);margin-top:2px}
+.nota .citacao{margin:10px 0 0;font:15px/1.7 var(--serif);color:var(--suave)}
+.nota .citacao mark{color:var(--tinta)}
+.nota p{margin:8px 0 0}
+.nota .pedir{margin-top:12px;padding-top:10px;border-top:1px dashed var(--linha);font-size:15px}
+.nota .pedir strong{display:block;font-size:14px;color:var(--caneta)}
+.titulo-folha{font:500 22px/1.2 var(--serif);margin:0 0 18px;padding-bottom:14px;border-bottom:1px solid var(--linha)}
 .vazio{color:var(--suave)}
 /* Pontos escondidos da análise grátis: o texto é de mentira; o de verdade nunca chega ao navegador. */
 .escondidos{position:relative}
-.escondidos>div:first-child{display:grid;gap:22px;filter:blur(5px);user-select:none;pointer-events:none}
+.escondidos>div:first-child{display:grid;gap:14px;filter:blur(5px);user-select:none;pointer-events:none}
 .desbloquear{position:absolute;inset:-8px;display:grid;place-content:center;justify-items:start;gap:12px;padding:20px;background:light-dark(rgba(246,247,243,.55),rgba(17,21,31,.55))}
 .desbloquear p{margin:0;font:600 22px/1.2 var(--serif)}
 </style>
@@ -86,6 +92,7 @@ mark.ativo{outline:2px solid var(--tinta);outline-offset:1px}
 
 <main class="wrap mesa">
   <div class="folha">
+    <h2 class="titulo-folha" id="tituloFolha">O contrato, grifado</h2>
     <div class="texto" id="texto"></div>
     <textarea id="campo" hidden aria-label="Texto do contrato" placeholder="Cole aqui o texto do contrato"></textarea>
     <p class="contagem" id="contagem" hidden aria-live="polite"></p>
@@ -151,7 +158,14 @@ const NIVEL = { alto: ["alto", "Risco alto"], medio: ["medio", "Atenção"], bai
 function mostrarVeredito() {
   const [cls, rotulo] = NIVEL[analise.nivel] || NIVEL.medio;
   const n = analise.pontos.length + (analise.ocultos || 0);
-  $("veredito").innerHTML = `<span class="selo ${cls}">${rotulo}</span><p><strong>${n} ${n === 1 ? "ponto" : "pontos"} para olhar.</strong> ${esc(analise.resumo)}</p>`;
+  const altos = analise.pontos.filter(p => p.risco === "alto").length, atencao = analise.pontos.length - altos, ocultos = analise.ocultos || 0;
+  const chips = [
+    altos && `<span class="chip alto">${altos} ${altos === 1 ? "risco alto" : "riscos altos"}</span>`,
+    atencao && `<span class="chip atencao">${atencao} de atenção</span>`,
+    ocultos && `<span class="chip oculto">${ocultos} na análise completa</span>`
+  ].filter(Boolean).join("");
+  $("veredito").innerHTML = `<p class="nivel">${rotulo}: ${n} ${n === 1 ? "ponto para olhar" : "pontos para olhar"}</p>
+    ${chips ? `<div class="placar">${chips}</div>` : ""}<p class="resumo">${esc(analise.resumo)}</p>`;
 }
 
 function localizar(texto, trecho) {
@@ -186,8 +200,9 @@ const cartao = (p, i) => `
     <article class="nota ${p.risco === "alto" ? "alto" : ""}" id="nota${i}" data-i="${i}">
       <span class="tag">${p.risco === "alto" ? "Risco alto" : "Atenção"}</span>
       <h3>${esc(p.titulo)}</h3>
+      ${p.trecho ? `<p class="citacao">“…<mark class="${p.risco === "alto" ? "alto" : "atencao"}">${esc(p.trecho)}</mark>…”</p>` : ""}
       <p>${esc(p.explicacao)}</p>
-      ${p.pedir ? `<p class="pedir"><strong>O que pedir:</strong> ${esc(p.pedir)}</p>` : ""}
+      ${p.pedir ? `<p class="pedir"><strong>O que pedir</strong>${esc(p.pedir)}</p>` : ""}
     </article>`;
 
 // Texto de mentira para os cartões borrados (os pontos de verdade ficam no servidor).
@@ -228,7 +243,7 @@ function render() {
 
 // ====== EDITAR / ANALISAR ======
 function modoEditar(on) {
-  $("texto").hidden = on; $("campo").hidden = !on; $("dica").hidden = !on; $("contagem").hidden = !on;
+  $("texto").hidden = on; $("tituloFolha").hidden = on; $("campo").hidden = !on; $("dica").hidden = !on; $("contagem").hidden = !on;
   $("acoes").hidden = !on; $("btTopo").hidden = on; $("robo").hidden = !on || !config.turnstileSiteKey;
   $("resultado").hidden = on; $("notas").hidden = on; $("entrarAqui").hidden = true;
   if (on) {

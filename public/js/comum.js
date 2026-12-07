@@ -4,7 +4,7 @@
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const preco = centavos => (centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-const LOGO = `<svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="#ffd93d" stroke="#101828" stroke-width="2.4"/><path d="M18.5 18.5 25 25" stroke="#101828" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+const LOGO = `<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="#ffd23f" stroke="#141b3d" stroke-width="2.6"/><path d="M8 14c1.4-1.6 2.6 1.6 4 0s2.6 1.6 4 0 2.4 1.4 3 .6" fill="none" stroke="#c42b3b" stroke-width="2" stroke-linecap="round"/><path d="m20.5 20.5 8 8" stroke="#141b3d" stroke-width="4" stroke-linecap="round"/></svg>`;
 
 async function api(caminho, corpo) {
   let r;
@@ -39,7 +39,7 @@ function montarTopo(usuario) {
     : `<a class="btn texto" href="/entrar/">Entrar</a><a class="btn primario" href="/criar-conta/">Criar conta<span class="so-pc">&nbsp;grátis</span></a>`;
   el.className = "topo";
   el.innerHTML = `<div class="wrap">
-    <a class="logo" href="/">${LOGO}<span>Lupa de contratos</span></a>
+    <a class="logo" href="/">${LOGO}<span>Lupa<small>de contratos</small></span></a>
     <nav class="menu" aria-label="Principal"><a href="/#como">Como funciona</a><a href="/precos/">Preços</a><a href="/#duvidas">Dúvidas</a><a href="/sobre/">Quem somos</a></nav>
     <div class="acoes">${acoes}</div>
   </div>`;
@@ -52,7 +52,7 @@ function montarRodape() {
   el.innerHTML = `<div class="wrap">
     <div class="colunas">
       <div>
-        <a class="logo" href="/">${LOGO}<span>Lupa de contratos</span></a>
+        <a class="logo" href="/">${LOGO}<span>Lupa<small>de contratos</small></span></a>
         <p style="margin-top:12px;max-width:34ch">Leitura de contratos para quem não tem advogado na empresa. A Lupa ajuda a entender, mas não substitui um advogado.</p>
       </div>
       <div><h4>Produto</h4><ul><li><a href="/app/">Analisar contrato</a></li><li><a href="/precos/">Preços</a></li><li><a href="/#como">Como funciona</a></li></ul></div>
@@ -122,35 +122,30 @@ async function ocupado(botao, texto, fn) {
   try { return await fn(); } finally { botao.disabled = false; botao.textContent = antes; }
 }
 
-// ---------- planos (página de preços e página inicial) ----------
+// ---------- planos em formato de cupom (página de preços e página inicial) ----------
 function planos(lugar, produtos, usuario) {
   if (!lugar || !produtos?.avulsa) return;
   const { avulsa, pacote, mensal } = produtos;
   const botao = (id, texto, destaque) => usuario
-    ? `<button class="btn ${destaque ? "primario" : ""} cheio" data-comprar="${id}">${texto}</button>`
-    : `<a class="btn ${destaque ? "primario" : ""} cheio" href="${comVoltar("/criar-conta/", "/precos/")}">${texto}</a>`;
-  const item = t => `<li>${t}</li>`;
-  lugar.innerHTML = `
-    <article class="plano">
-      <h3>Grátis</h3><p class="valor">R$ 0</p><p class="por">na primeira análise</p>
-      <ul>${["Os 3 pontos mais graves do contrato", "Explicação em linguagem simples", "O que pedir para mudar"].map(item).join("")}</ul>
-      <a class="btn cheio" href="${usuario ? "/app/" : "/criar-conta/"}">${usuario ? "Analisar contrato" : "Criar conta grátis"}</a>
-    </article>
-    <article class="plano">
-      <h3>Avulsa</h3><p class="valor">${preco(avulsa.centavos)}</p><p class="por">por análise</p>
-      <ul>${["Todos os pontos encontrados", "Contratos de até 25 páginas", "Pix, cartão ou boleto"].map(item).join("")}</ul>
-      ${botao("avulsa", "Comprar 1 análise")}
-    </article>
-    <article class="plano destaque">
-      <h3>Pacote</h3><p class="valor">${preco(pacote.centavos)}</p><p class="por">${pacote.creditos} análises, ${preco(pacote.centavos / pacote.creditos)} cada</p>
-      <ul>${["Tudo da avulsa", "Use quando precisar, sem mensalidade", "Pix, cartão ou boleto"].map(item).join("")}</ul>
-      ${botao("pacote", "Comprar pacote", true)}
-    </article>
-    <article class="plano">
-      <h3>Mensal</h3><p class="valor">${preco(mensal.centavos)}</p><p class="por">por mês, ${mensal.creditos} análises</p>
-      <ul>${["Para quem fecha contrato toda semana", "Análises que sobram passam para o mês seguinte", "Cancele quando quiser, na sua conta"].map(item).join("")}</ul>
-      ${botao("mensal", "Assinar")}
-    </article>`;
+    ? `<button class="btn ${destaque ? "primario" : ""}" data-comprar="${id}">${texto}</button>`
+    : `<a class="btn ${destaque ? "primario" : ""}" href="${comVoltar("/criar-conta/", "/precos/")}">${texto}</a>`;
+  const item = (titulo, valor, desc, acao, extra = "") => `
+    <div class="item ${extra ? "destaque" : ""}">${extra}
+      <div class="linha"><h3>${titulo}</h3><span class="pontos" aria-hidden="true"></span><span class="valor">${valor}</span></div>
+      <p class="desc">${desc}</p>${acao}
+    </div>`;
+  const cadaMensal = preco(Math.round(mensal.centavos / mensal.creditos));
+  const hoje = new Date().toLocaleDateString("pt-BR");
+  lugar.innerHTML = `<div class="cupom">
+    <div class="cab"><span>LUPA DE CONTRATOS</span><span>Tabela de preços, ${hoje}</span></div>
+    ${item("Primeira análise", "R$ 0,00", "Os 3 pontos mais graves do contrato, explicados, com o que pedir para mudar. Sem cartão.",
+      `<a class="btn" href="${usuario ? "/app/" : "/criar-conta/"}">${usuario ? "Analisar contrato" : "Criar conta grátis"}</a>`)}
+    ${item("Análise avulsa", preco(avulsa.centavos), "Todos os pontos encontrados, em contratos de até 25 páginas. Pix, cartão ou boleto.", botao("avulsa", "Comprar 1 análise"))}
+    ${item(`Pacote com ${pacote.creditos}`, preco(pacote.centavos), `${preco(pacote.centavos / pacote.creditos)} por análise. Não vence: use quando precisar.`, botao("pacote", "Comprar pacote"))}
+    ${item("Plano mensal", preco(mensal.centavos), `${mensal.creditos} análises por mês. As que sobram passam para o mês seguinte. Cancele quando quiser.`,
+      botao("mensal", "Assinar", true), `<span class="selo carimbo alto">${cadaMensal} por análise</span>`)}
+    <p class="total">Preços em reais. Pagamento pelo Mercado Pago: a Lupa não vê nem guarda os dados do seu cartão.</p>
+  </div>`;
   lugar.addEventListener("click", async e => {
     const b = e.target.closest("[data-comprar]");
     if (!b) return;

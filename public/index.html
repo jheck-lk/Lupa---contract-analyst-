@@ -3,74 +3,100 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lupa de contratos: entenda o contrato antes de assinar</title>
+<title>Lupa de contratos: passe a lupa no contrato antes de assinar</title>
 <meta name="description" content="Cole o contrato e veja, em português simples, as cláusulas que podem prejudicar sua empresa e o que pedir para mudar. Primeira análise grátis.">
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=Source+Serif+4:opsz,wght@8..60,400..600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/estilo.css">
 <script src="/js/comum.js" defer></script>
 <style>
-.heroi{padding-block:clamp(40px,7vw,88px) clamp(48px,8vw,96px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,5vw,72px);align-items:center}
-@media(max-width:940px){.heroi{grid-template-columns:minmax(0,1fr)}}
-.heroi h1{font-size:clamp(38px,5.6vw,64px);letter-spacing:-.035em;line-height:1.04;font-weight:800}
-.heroi .sub{margin-top:20px;font-size:clamp(17px,1.6vw,20px);color:var(--suave);max-width:46ch}
-.heroi .botoes{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
-.heroi .letra-miuda{text-align:left;margin-top:14px}
-@media(max-width:560px){.heroi .botoes .btn{width:100%}}
+/* ===== Herói: a lupa de verdade. Fora dela o contrato parece inofensivo; dentro, as armadilhas aparecem. ===== */
+.heroi{padding-block:clamp(36px,6vw,80px) clamp(40px,6vw,72px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,5vw,64px);align-items:center}
+@media(max-width:960px){.heroi{grid-template-columns:minmax(0,1fr)}}
+.heroi h1{font-size:clamp(42px,6.4vw,80px);font-stretch:118%;font-weight:900;line-height:.98;letter-spacing:-.025em}
+.heroi h1 .lente-txt{position:relative;white-space:nowrap}
+.heroi .sub{margin-top:22px;font-size:clamp(17px,1.6vw,20px);color:var(--suave);max-width:44ch}
+.heroi .botoes{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.heroi .miuda{margin-top:14px;font-size:14px;color:var(--fraco)}
+@media(max-width:560px){.heroi .botoes .btn{width:100%}.heroi h1{font-size:clamp(36px,10.5vw,44px);font-stretch:112%}.legenda{grid-template-columns:minmax(0,1fr)}.legenda .selo{grid-row:auto;justify-self:start;margin-bottom:6px}}
 
-/* A peça central: um trecho de contrato de verdade, grifado, com a anotação ao lado. */
-.amostra{position:relative;padding:0 0 96px}
-.folha{background:#fff;border:1px solid var(--borda);border-radius:14px;box-shadow:var(--sombraAlta);padding:clamp(22px,3vw,34px);font:16px/1.85 var(--documento);color:#26303f}
-.folha .cab{display:flex;justify-content:space-between;align-items:center;gap:12px;font:600 13px/1 var(--letra);color:var(--fraco);padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--borda)}
-.folha p+p{margin-top:12px}
-.folha b{font-weight:600;color:var(--texto)}
-.anotacao{position:absolute;right:-12px;bottom:0;width:min(330px,88%);background:#fff;border:1px solid var(--borda);border-left:4px solid var(--alto);border-radius:12px;box-shadow:var(--sombraAlta);padding:16px 18px;font-size:14px}
-.anotacao h3{font-size:16px;margin:8px 0 4px}
-.anotacao p{color:var(--suave)}
-.anotacao .pedir{margin-top:10px;padding-top:10px;border-top:1px solid var(--borda);color:var(--texto)}
-.anotacao .pedir strong{display:block;font-size:13px;color:var(--primaria)}
-@media(max-width:560px){.amostra{padding-bottom:0}.anotacao{position:static;width:auto;margin:-18px 12px 0}}
+.demo{position:relative}
+.papel{position:relative;background:#fff;border:1.5px solid var(--texto);border-radius:4px;box-shadow:10px 10px 0 var(--fundo2),10px 10px 0 1.5px var(--texto);overflow:hidden;user-select:none;-webkit-user-select:none;cursor:zoom-in}
+.doc{padding:clamp(20px,3vw,32px);font:15px/1.75 var(--documento);color:#2a3152}
+.doc h4{font:700 15px/1.4 var(--documento);letter-spacing:.04em;text-align:center;margin-bottom:14px}
+.doc p+p{margin-top:10px}
+.doc mark{background:none;text-decoration:none;padding:0}
+.lente{position:absolute;left:0;top:0;width:var(--d);height:var(--d);--d:180px;pointer-events:auto;touch-action:none;cursor:grab;transition:transform .9s cubic-bezier(.6,0,.25,1);will-change:transform;z-index:2}
+.lente.arrastando{transition:none;cursor:grabbing}
+.vidro{position:absolute;inset:0;border-radius:50%;overflow:hidden;border:5px solid var(--texto);background:#fffdf3;box-shadow:0 0 0 3px var(--marca),0 14px 30px -10px rgba(20,27,61,.55)}
+.vidro .doc{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .9s cubic-bezier(.6,0,.25,1);background:#fffdf3}
+.lente.arrastando .vidro .doc{transition:none}
+.vidro .doc mark.alto{background:rgba(196,43,59,.1);text-decoration:underline wavy var(--alto) 2px;text-underline-offset:5px}
+.vidro .doc mark.atencao{background:rgba(255,210,63,.35);text-decoration:underline var(--atencao) 2px;text-underline-offset:5px}
+.cabo{position:absolute;width:20px;height:76px;background:var(--texto);border-radius:10px;left:calc(var(--d) * .82);top:calc(var(--d) * .78);transform:rotate(-45deg);transform-origin:50% 0;border:3px solid var(--texto);box-shadow:inset 0 0 0 3px #2f3866}
+@media(max-width:560px){.lente{--d:136px}.doc{font-size:14px}}
 
-.tipos{border-block:1px solid var(--borda);padding-block:22px}
-.tipos .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;color:var(--suave);font-size:15px}
-.tipos strong{color:var(--texto);font-weight:600;margin-right:4px}
+.legenda{margin-top:28px;min-height:150px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:start}
+.legenda .selo{grid-row:span 3;margin-top:4px}
+.legenda h3{font-size:20px}
+.legenda p{color:var(--suave)}
+.legenda .pedir{color:var(--texto)}
+.legenda .pedir b{color:var(--primaria)}
+.legenda.vazia{display:block;color:var(--fraco)}
+.pontinhos{display:flex;gap:8px;margin-top:16px}
+.pontinhos button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--texto);background:#fff;font:700 14px var(--documento);cursor:pointer}
+.pontinhos button[aria-pressed="true"]{background:var(--marca)}
 
-.passos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);counter-reset:p}
-@media(max-width:800px){.passos{grid-template-columns:minmax(0,1fr)}}
-.passos li{counter-increment:p;padding-top:20px;border-top:2px solid var(--texto)}
-.passos li::before{content:"Passo " counter(p);display:block;font-size:14px;font-weight:600;color:var(--primaria);margin-bottom:10px}
-.passos h3{font-size:20px}
+/* ===== tipos de contrato ===== */
+.tipos{background:var(--texto);color:#d7dbea;padding-block:18px;overflow:hidden}
+.tipos .wrap{display:flex;flex-wrap:wrap;gap:8px 26px;font-weight:600;font-stretch:110%;font-size:15px}
+.tipos strong{color:var(--marca)}
+
+/* ===== como funciona: uma sequência de verdade ===== */
+.passos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,48px);counter-reset:p}
+@media(max-width:820px){.passos{grid-template-columns:minmax(0,1fr)}}
+.passos li{counter-increment:p;position:relative}
+.passos .num{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.passos .num::before{content:counter(p);font:900 64px/1 var(--letra);font-stretch:125%;color:var(--texto);-webkit-text-stroke:0}
+.passos .num::after{content:"";flex:1;height:1.5px;background:var(--texto)}
+.passos li:last-child .num::after{background:none}
+.passos h3{font-size:21px;display:flex;gap:10px;align-items:center}
 .passos p{margin-top:8px;color:var(--suave)}
 
-.armadilhas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+/* ===== armadilhas com ícones próprios ===== */
+.armadilhas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
 @media(max-width:760px){.armadilhas{grid-template-columns:minmax(0,1fr)}}
-.armadilhas li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding-block:18px;border-bottom:1px solid var(--borda)}
-.armadilhas .selo{grid-row:span 2;align-self:start;margin-top:2px;min-width:72px;justify-content:center}
-.armadilhas h3{font-size:17px}
+.armadilhas li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:2px 18px;padding-block:20px;border-bottom:1.5px solid var(--borda)}
+.armadilhas .icone{grid-row:span 2;width:48px;height:48px}
+.armadilhas h3{font-size:18px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.armadilhas h3 .selo{font-size:11.5px;padding:0 7px}
 .armadilhas p{color:var(--suave);font-size:15px}
 
-.troca{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-@media(max-width:900px){.troca{grid-template-columns:minmax(0,1fr)}}
-.troca article{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:22px}
-.troca .antes,.troca .depois{font:16px/1.7 var(--documento)}
-.troca .rotulo{font-size:13px;font-weight:600;color:var(--fraco);margin-bottom:6px}
-.troca del{background:var(--altoFundo);color:var(--alto);text-decoration-thickness:1.5px}
-.troca ins{background:var(--okFundo);color:var(--ok);text-decoration:none;border-bottom:2px solid #75e0a7}
-.troca .depois{margin-top:16px}
-.troca .porque{margin-top:16px;padding-top:14px;border-top:1px solid var(--borda);font-size:14px;color:var(--suave)}
+/* ===== antes e depois: correção em caneta no papel ===== */
+.correcao{background:#fff repeating-linear-gradient(transparent 0 33px,#e4e8f3 33px 34px);border:1.5px solid var(--texto);border-radius:4px;padding:30px clamp(20px,4vw,48px) 30px clamp(36px,6vw,72px);position:relative;max-width:980px}
+.correcao::before{content:"";position:absolute;left:clamp(20px,4vw,48px);top:0;bottom:0;width:1.5px;background:#f0a6ae}
+.correcao li{font:17px/34px var(--documento);color:#2a3152}
+.correcao ol{margin:0;padding-left:18px;display:grid;gap:22px}
+.correcao del{color:var(--alto);text-decoration:line-through 2px var(--alto)}
+.correcao ins{text-decoration:none;color:var(--primaria);font:700 21px/1 "Archivo";font-stretch:90%;font-style:italic;background:rgba(255,210,63,.45);padding:0 4px;border-radius:2px}
+.correcao .porque{display:block;font:14px/1.5 var(--letra);color:var(--fraco);margin-top:2px}
 
-.confianca{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
-@media(max-width:800px){.confianca{grid-template-columns:minmax(0,1fr)}}
-.confianca h3{font-size:18px}
+/* ===== confiança ===== */
+.confianca{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,48px)}
+@media(max-width:820px){.confianca{grid-template-columns:minmax(0,1fr)}}
+.confianca .icone{width:52px;height:52px;margin-bottom:14px}
+.confianca h3{font-size:19px}
 .confianca p{margin-top:8px;color:var(--suave)}
-.confianca svg{margin-bottom:14px}
 
-.chamada{background:var(--texto);color:#fff;border-radius:20px;padding:clamp(32px,6vw,64px);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
-.chamada h2{font-size:clamp(26px,3.6vw,38px);max-width:22ch}
-.chamada p{color:#d0d5dd;margin-top:10px}
-.chamada .btn{border-color:#fff}
+/* ===== chamada final em amarelo da lente ===== */
+.chamada{background:var(--marca);border:1.5px solid var(--texto);border-radius:6px;padding:clamp(32px,6vw,64px);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;box-shadow:10px 10px 0 var(--texto)}
+.chamada h2{font-size:clamp(30px,4.4vw,48px);font-stretch:118%;max-width:18ch}
+.chamada p{margin-top:10px;font-size:18px}
+.chamada .btn{background:var(--texto);color:#fff;box-shadow:none}
+.chamada .btn:hover{background:#26306a}
+@media(max-width:560px){.chamada .btn{width:100%}}
 </style>
 </head>
 <body>
@@ -78,38 +104,42 @@
 <main>
   <section class="wrap heroi">
     <div>
-      <h1>Entenda o contrato antes de assinar.</h1>
-      <p class="sub">Cole o texto e a Lupa grifa as cláusulas que podem prejudicar sua empresa, explica cada uma em português simples e diz o que pedir para mudar.</p>
+      <h1>Passe a lupa no contrato antes de assinar.</h1>
+      <p class="sub">Cole o texto e a Lupa marca as cláusulas que podem prejudicar sua empresa, explica cada uma em português simples e diz o que pedir para mudar.</p>
       <div class="botoes">
         <a class="btn primario grande" href="/criar-conta/">Analisar meu contrato grátis</a>
-        <a class="btn grande" href="/app/">Ver um exemplo</a>
+        <a class="btn grande" href="/app/">Ver um exemplo completo</a>
       </div>
-      <p class="letra-miuda">Primeira análise grátis. Sem cartão. O contrato não fica guardado.</p>
+      <p class="miuda">Primeira análise grátis, sem cartão. O contrato não fica guardado.</p>
     </div>
-    <div class="amostra" aria-label="Exemplo de contrato analisado">
-      <div class="folha">
-        <div class="cab"><span>Contrato de prestação de serviços</span><span class="selo alto">3 riscos altos</span></div>
-        <p><b>2.</b> O valor mensal é de R$ 1.200,00, com vencimento todo dia 5. Os valores <mark class="alto">poderão ser reajustados a qualquer tempo, a critério exclusivo da CONTRATADA</mark>.</p>
-        <p><b>3.</b> O contrato será <mark class="atencao">renovado automaticamente</mark>, salvo aviso com antecedência mínima de 90 dias.</p>
-        <p><b>4.</b> Em caso de rescisão antecipada, será devida <mark class="alto">multa de 50% do valor total restante</mark>.</p>
+    <div class="demo">
+      <div class="papel" id="papel" aria-label="Exemplo: arraste a lupa sobre o contrato">
+        <div class="doc" id="doc"><h4>CONTRATO DE PRESTAÇÃO DE SERVIÇOS</h4>
+<p>2. O valor mensal é de R$ 1.200,00, com vencimento todo dia 5. Os valores <mark class="alto" data-p="0">poderão ser reajustados a qualquer tempo, a critério exclusivo da CONTRATADA</mark>.</p>
+<p>3. O contrato tem prazo de 12 meses e será <mark class="atencao" data-p="1">renovado automaticamente, salvo aviso com antecedência mínima de 90 dias</mark>.</p>
+<p>4. Em caso de rescisão antecipada pela CONTRATANTE, será devida <mark class="alto" data-p="2">multa de 50% do valor total restante do contrato</mark>.</p>
+<p>5. A CONTRATADA poderá encerrar este contrato a qualquer momento.</p>
+<p>7. Fica eleito o <mark class="atencao" data-p="3">foro da comarca de Manaus/AM</mark> para resolver dúvidas.</p></div>
+        <div class="lente" id="lente" aria-hidden="true"><div class="vidro"><div class="doc" id="docZoom"><h4>CONTRATO DE PRESTAÇÃO DE SERVIÇOS</h4>
+<p>2. O valor mensal é de R$ 1.200,00, com vencimento todo dia 5. Os valores <mark class="alto" data-p="0">poderão ser reajustados a qualquer tempo, a critério exclusivo da CONTRATADA</mark>.</p>
+<p>3. O contrato tem prazo de 12 meses e será <mark class="atencao" data-p="1">renovado automaticamente, salvo aviso com antecedência mínima de 90 dias</mark>.</p>
+<p>4. Em caso de rescisão antecipada pela CONTRATANTE, será devida <mark class="alto" data-p="2">multa de 50% do valor total restante do contrato</mark>.</p>
+<p>5. A CONTRATADA poderá encerrar este contrato a qualquer momento.</p>
+<p>7. Fica eleito o <mark class="atencao" data-p="3">foro da comarca de Manaus/AM</mark> para resolver dúvidas.</p></div></div><span class="cabo"></span></div>
       </div>
-      <aside class="anotacao">
-        <span class="selo alto">Risco alto</span>
-        <h3>Multa pesada para sair</h3>
-        <p>Saindo no 2º mês, você pagaria cerca de R$ 6.000.</p>
-        <p class="pedir"><strong>O que pedir</strong>Multa de no máximo uma mensalidade.</p>
-      </aside>
+      <div class="legenda vazia" id="legenda" aria-live="polite">Arraste a lupa sobre o contrato, ou toque num trecho.</div>
+      <div class="pontinhos" id="pontinhos" aria-label="Ver cada ponto encontrado"></div>
     </div>
   </section>
 
-  <div class="tipos"><div class="wrap"><strong>Lê contratos de</strong><span>prestação de serviço</span><span>aluguel comercial</span><span>fornecedor</span><span>agência de marketing</span><span>parceria</span><span>representação comercial</span><span>maquininha e plataformas</span></div></div>
+  <div class="tipos"><div class="wrap"><strong>Lê contratos de</strong><span>prestação de serviço</span><span>aluguel comercial</span><span>fornecedor</span><span>agência de marketing</span><span>parceria</span><span>representação comercial</span><span>maquininha</span></div></div>
 
   <section class="wrap secao" id="como">
-    <div class="cabeca"><h2>Como funciona</h2><p>Leva cerca de um minuto, do colar ao resultado.</p></div>
+    <div class="cabeca"><h2>Como funciona</h2><p>Do colar ao resultado, cerca de um minuto.</p></div>
     <ol class="passos">
-      <li><h3>Cole o contrato</h3><p>Copie o texto do PDF ou do e-mail. Se quiser, apague nomes, CPFs e endereços antes: a análise funciona do mesmo jeito.</p></li>
-      <li><h3>A Lupa lê até o fim</h3><p>O contrato é lido em partes, cláusula por cláusula, até a última página, onde as armadilhas costumam ficar.</p></li>
-      <li><h3>Negocie com o texto pronto</h3><p>Cada trecho grifado vem com o risco explicado e a redação que você pode propor no lugar.</p></li>
+      <li><div class="num"></div><h3>Cole o contrato</h3><p>Copie o texto do PDF ou do e-mail. Se quiser, apague nomes, CPFs e endereços antes: a análise funciona do mesmo jeito.</p></li>
+      <li><div class="num"></div><h3>A Lupa lê até o fim</h3><p>O contrato é lido em partes, cláusula por cláusula, até a última página, onde as armadilhas costumam ficar.</p></li>
+      <li><div class="num"></div><h3>Negocie com o texto pronto</h3><p>Cada trecho marcado vem com o risco explicado e a redação que você pode propor no lugar.</p></li>
     </ol>
   </section>
 
@@ -117,63 +147,44 @@
     <div class="wrap">
       <div class="cabeca"><h2>O que a Lupa procura</h2><p>As cláusulas que mais pegam pequenas empresas de surpresa.</p></div>
       <ul class="armadilhas">
-        <li><span class="selo alto">Alto</span><h3>Multa alta para sair</h3><p>Porcentagem sobre todo o tempo que falta, ou multa diária sem limite.</p></li>
-        <li><span class="selo alto">Alto</span><h3>Regras que valem só para um lado</h3><p>Eles podem sair, mudar o preço ou o serviço quando quiserem. Você, não.</p></li>
-        <li><span class="selo alto">Alto</span><h3>Responsabilidade só sua</h3><p>A outra parte não responde por atraso ou erro, e você responde por tudo.</p></li>
-        <li><span class="selo alto">Alto</span><h3>Assinatura eletrônica sem comprovação</h3><p>Sem registro de IP ou certificado, fica difícil provar que não foi você.</p></li>
-        <li><span class="selo atencao">Atenção</span><h3>Renovação automática</h3><p>Com aviso prévio tão longo que é fácil perder o prazo.</p></li>
-        <li><span class="selo atencao">Atenção</span><h3>Foro em outra cidade</h3><p>Se der problema, você teria que se defender longe de casa.</p></li>
-        <li><span class="selo atencao">Atenção</span><h3>Reajuste livre</h3><p>O preço sobe quando eles quiserem, pelo índice que escolherem.</p></li>
-        <li><span class="selo atencao">Atenção</span><h3>Anexos que você nunca viu</h3><p>Regras citadas em documentos que não vieram junto com o contrato.</p></li>
-        <li><span class="selo atencao">Atenção</span><h3>Vínculo de emprego disfarçado</h3><p>Horário, chefe e exclusividade, mas sem nenhum direito de empregado.</p></li>
-        <li><span class="selo atencao">Atenção</span><h3>Pedido mínimo e exclusividade</h3><p>Compra mínima todo mês e proibição de comprar de outro fornecedor.</p></li>
+        <li><svg class="icone" aria-hidden="true"><use href="/icones.svg#multa"/></svg><h3>Multa alta para sair <span class="selo alto">risco alto</span></h3><p>Porcentagem sobre todo o tempo que falta, ou multa diária sem limite.</p></li>
+        <li><svg class="icone" aria-hidden="true"><use href="/icones.svg#balanca"/></svg><h3>Regras que valem só para um lado <span class="selo alto">risco alto</span></h3><p>Eles podem sair, mudar o preço ou o serviço quando quiserem. Você, não.</p></li>
+        <li><svg class="icone" aria-hidden="true"><use href="/icones.svg#escudo"/></svg><h3>Responsabilidade só sua <span class="selo alto">risco alto</span></h3><p>A outra parte não responde por atraso ou erro, e você responde por tudo.</p></li>
+        <li><svg class="icone" aria-hidden="true"><use href="/icones.svg#assinatura"/></svg><h3>Assinatura sem comprovação <span class="selo alto">risco alto</span></h3><p>Sem registro de IP ou certificado, fica difícil provar que não foi você.</p></li>
+        <li><svg class="icone" aria-hidden="true"><use href="/icones.svg#renovacao"/></svg><h3>Renovação automática <span class="selo atencao">atenção</span></h3><p>Com aviso prévio tão longo que é fácil perder o prazo.</p></li>
+        <li><svg class="icone" aria-hidden="true"><use href="/icones.svg#foro"/></svg><h3>Foro em outra cidade <span class="selo atencao">atenção</span></h3><p>Se der problema, você teria que se defender longe de casa.</p></li>
+        <li><svg class="icone" aria-hidden="true"><use href="/icones.svg#reajuste"/></svg><h3>Reajuste livre <span class="selo atencao">atenção</span></h3><p>O preço sobe quando eles quiserem, pelo índice que escolherem.</p></li>
+        <li><svg class="icone" aria-hidden="true"><use href="/icones.svg#anexo"/></svg><h3>Anexos que você nunca viu <span class="selo atencao">atenção</span></h3><p>Regras citadas em documentos que não vieram junto com o contrato.</p></li>
+        <li><svg class="icone" aria-hidden="true"><use href="/icones.svg#cracha"/></svg><h3>Emprego disfarçado <span class="selo atencao">atenção</span></h3><p>Horário, chefe e exclusividade, mas sem nenhum direito de empregado.</p></li>
+        <li><svg class="icone" aria-hidden="true"><use href="/icones.svg#caixa"/></svg><h3>Pedido mínimo e exclusividade <span class="selo atencao">atenção</span></h3><p>Compra mínima todo mês e proibição de comprar de outro fornecedor.</p></li>
       </ul>
     </div>
   </section>
 
   <section class="wrap secao">
-    <div class="cabeca"><h2>E o que pedir para mudar</h2><p>Você leva a sugestão para a outra parte e negocia com a redação pronta.</p></div>
-    <div class="troca">
-      <article>
-        <p class="rotulo">Como está</p><p class="antes">Será devida <del>multa de 50% do valor total restante do contrato</del>.</p>
-        <p class="rotulo depois">Como pedir</p><p class="antes">Será devida <ins>multa equivalente a uma mensalidade</ins>.</p>
-        <p class="porque">Saindo no 2º mês de um contrato de R$ 1.200, a multa cai de cerca de R$ 6.000 para R$ 1.200.</p>
-      </article>
-      <article>
-        <p class="rotulo">Como está</p><p class="antes">Renovação automática, salvo aviso com <del>90 dias</del> de antecedência.</p>
-        <p class="rotulo depois">Como pedir</p><p class="antes">Renovação automática, salvo aviso com <ins>30 dias</ins> de antecedência.</p>
-        <p class="porque">Um mês de aviso é mais fácil de lembrar e ainda dá tempo para a outra parte se organizar.</p>
-      </article>
-      <article>
-        <p class="rotulo">Como está</p><p class="antes">Fica eleito o foro <del>da comarca de Manaus/AM</del>.</p>
-        <p class="rotulo depois">Como pedir</p><p class="antes">Fica eleito o foro <ins>do domicílio da CONTRATANTE</ins>.</p>
-        <p class="porque">Se precisar ir à justiça, o processo corre na sua cidade.</p>
-      </article>
+    <div class="cabeca"><h2>E o que pedir para mudar</h2><p>Cada ponto vem com a correção pronta. Você leva para a outra parte e negocia com o texto na mão.</p></div>
+    <div class="correcao">
+      <ol>
+        <li>Em caso de rescisão antecipada, será devida <del>multa de 50% do valor total restante</del> <ins>multa de uma mensalidade</ins>.<span class="porque">Saindo no 2º mês de um contrato de R$ 1.200, a multa cai de uns R$ 6.000 para R$ 1.200.</span></li>
+        <li>Renovação automática, salvo aviso com antecedência de <del>90 dias</del> <ins>30 dias</ins>.<span class="porque">Um mês de aviso é fácil de lembrar e ainda dá tempo para a outra parte se organizar.</span></li>
+        <li>Fica eleito o foro <del>da comarca de Manaus/AM</del> <ins>da cidade da CONTRATANTE</ins>.<span class="porque">Se precisar ir à justiça, o processo corre perto de você.</span></li>
+      </ol>
     </div>
   </section>
 
   <section class="secao cinza" id="precos">
     <div class="wrap">
-      <div class="cabeca"><h2>Preços</h2><p>Comece grátis. Depois, pague por análise ou assine se usa toda semana.</p></div>
+      <div class="cabeca"><h2>Preços</h2><p>Comece grátis. Depois, pague por análise ou assine se fecha contrato toda semana.</p></div>
       <div id="avisoPlanos" role="alert" hidden style="margin-bottom:16px"></div>
-      <div class="planos" id="planos"></div>
+      <div id="planos"></div>
     </div>
   </section>
 
   <section class="wrap secao">
     <div class="confianca">
-      <div>
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2340d3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-        <h3>O contrato não fica guardado</h3><p>O texto é lido, analisado e descartado. Não guardamos o contrato nem o resultado.</p>
-      </div>
-      <div>
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2340d3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
-        <h3>Você apaga a conta quando quiser</h3><p>Em Minha conta, sem precisar pedir para ninguém. Seguimos a LGPD.</p>
-      </div>
-      <div>
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2340d3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
-        <h3>Pagamento pelo Mercado Pago</h3><p>Pix, cartão ou boleto. A Lupa não vê nem guarda os dados do seu cartão.</p>
-      </div>
+      <div><svg class="icone" aria-hidden="true"><use href="/icones.svg#cadeado"/></svg><h3>O contrato não fica guardado</h3><p>O texto é lido, analisado e descartado. Não guardamos o contrato nem o resultado.</p></div>
+      <div><svg class="icone" aria-hidden="true"><use href="/icones.svg#lixeira"/></svg><h3>Você apaga a conta quando quiser</h3><p>Em Minha conta, sem precisar pedir para ninguém. Seguimos a LGPD.</p></div>
+      <div><svg class="icone" aria-hidden="true"><use href="/icones.svg#pagamento"/></svg><h3>Pagamento pelo Mercado Pago</h3><p>Pix, cartão ou boleto. A Lupa não vê nem guarda os dados do seu cartão.</p></div>
     </div>
   </section>
 
@@ -191,17 +202,87 @@
 
   <section class="wrap" style="padding-bottom:clamp(56px,9vw,104px)">
     <div class="chamada">
-      <div><h2>Tem um contrato para assinar esta semana?</h2><p>A primeira análise é por nossa conta.</p></div>
+      <div><h2>Tem contrato para assinar esta semana?</h2><p>A primeira análise é por nossa conta.</p></div>
       <a class="btn grande" href="/criar-conta/">Analisar meu contrato grátis</a>
     </div>
   </section>
 </main>
 <footer id="rodape"></footer>
 <script>
+// ===== A lupa do topo =====
+(() => {
+  const PONTOS = [
+    { risco: "alto", titulo: "Aumento de preço quando eles quiserem", texto: "A agência pode subir o valor a qualquer momento, sem limite e sem você concordar.", pedir: "Reajuste só uma vez por ano, pelo IPCA." },
+    { risco: "atencao", titulo: "Renovação automática com aviso longo", texto: "Se esquecer de avisar 3 meses antes, fica preso por mais um ano.", pedir: "Aviso de 30 dias, ou renovar só com a sua confirmação." },
+    { risco: "alto", titulo: "Multa pesada para sair", texto: "Saindo no 2º mês, você pagaria metade de 10 meses: cerca de R$ 6.000.", pedir: "Multa de no máximo uma mensalidade." },
+    { risco: "atencao", titulo: "Briga na justiça longe de você", texto: "Se der problema, o processo corre em Manaus, o que encarece e dificulta.", pedir: "Foro na sua cidade." }
+  ];
+  const $ = id => document.getElementById(id);
+  const papel = $("papel"), doc = $("doc"), zoom = $("docZoom"), lente = $("lente"), legenda = $("legenda"), pontinhos = $("pontinhos");
+  const Z = 1.55;
+  let x = 0, y = 0, atual = -1, tour = null;
+  const raio = () => lente.offsetWidth / 2;
+
+  pontinhos.innerHTML = PONTOS.map((p, i) => `<button type="button" data-i="${i}" aria-pressed="false" aria-label="Ponto ${i + 1}: ${p.titulo}">${i + 1}</button>`).join("");
+
+  function mover(nx, ny) {
+    const r = raio();
+    x = Math.max(r * .3, Math.min(papel.clientWidth - r * .3, nx));
+    y = Math.max(r * .3, Math.min(papel.clientHeight - r * .3, ny));
+    lente.style.transform = `translate(${x - r}px, ${y - r}px)`;
+    zoom.style.transform = `translate(${r - x * Z}px, ${r - y * Z}px) scale(${Z})`;
+    // Qual trecho está debaixo da lupa?
+    const base = papel.getBoundingClientRect();
+    let achou = -1;
+    doc.querySelectorAll("mark").forEach(m => {
+      for (const ret of m.getClientRects()) {
+        const cx = Math.max(ret.left - base.left, Math.min(x, ret.right - base.left));
+        const cy = Math.max(ret.top - base.top, Math.min(y, ret.bottom - base.top));
+        if (Math.hypot(cx - x, cy - y) < r * .45) achou = Number(m.dataset.p);
+      }
+    });
+    if (achou !== atual) mostrar(achou);
+  }
+
+  function mostrar(i) {
+    atual = i;
+    pontinhos.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.i) === i)));
+    if (i < 0) { legenda.className = "legenda vazia"; legenda.textContent = "Nada aqui. Passe a lupa sobre outro trecho."; return; }
+    const p = PONTOS[i];
+    legenda.className = "legenda";
+    legenda.innerHTML = `<span class="selo carimbo ${p.risco}">${p.risco === "alto" ? "Risco alto" : "Atenção"}</span>
+      <h3>${p.titulo}</h3><p>${p.texto}</p><p class="pedir"><b>O que pedir:</b> ${p.pedir}</p>`;
+  }
+
+  function irPara(i) {
+    const m = doc.querySelector(`mark[data-p="${i}"]`), base = papel.getBoundingClientRect(), ret = m.getClientRects()[0];
+    mover(ret.left - base.left + Math.min(ret.width / 2, raio()), ret.top - base.top + ret.height / 2);
+  }
+
+  function ajustar() { zoom.style.width = doc.offsetWidth + "px"; }
+  ajustar(); addEventListener("resize", () => { ajustar(); irPara(Math.max(atual, 0)); });
+  document.fonts?.ready.then(() => { ajustar(); irPara(Math.max(atual, 0)); }); // a letra muda o tamanho das linhas
+
+  // Passeio automático pelos pontos até a pessoa mexer (não roda para quem prefere menos movimento).
+  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let k = 0; irPara(0);
+  if (!calmo) tour = setInterval(() => irPara(k = (k + 1) % PONTOS.length), 3400);
+  const parar = () => { clearInterval(tour); tour = null; };
+
+  // Arrastar a lupa (dedo ou mouse) ou tocar num ponto do papel.
+  let arrastando = false;
+  const ponto = e => { const b = papel.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  lente.addEventListener("pointerdown", e => { parar(); arrastando = true; lente.classList.add("arrastando"); lente.setPointerCapture(e.pointerId); e.preventDefault(); });
+  lente.addEventListener("pointermove", e => { if (arrastando) mover(...ponto(e)); });
+  lente.addEventListener("pointerup", () => { arrastando = false; lente.classList.remove("arrastando"); });
+  papel.addEventListener("click", e => { if (e.target.closest(".lente")) return; parar(); mover(...ponto(e)); });
+  pontinhos.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; parar(); irPara(Number(b.dataset.i)); });
+})();
+
 addEventListener("DOMContentLoaded", async () => {
   const [c, u] = await Promise.all([Lupa.config(), Lupa.eu()]);
   Lupa.planos(document.getElementById("planos"), c.produtos, u);
-  if (u) document.querySelectorAll('a[href="/criar-conta/"]').forEach(a => { a.href = "/app/"; a.textContent = "Analisar meu contrato"; });
+  if (u) document.querySelectorAll('main a[href="/criar-conta/"]').forEach(a => { a.href = "/app/"; a.textContent = "Analisar meu contrato"; });
 });
 </script>
 </body>

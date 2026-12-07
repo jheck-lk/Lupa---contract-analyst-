@@ -1,0 +1,13 @@
+{
+  "name": "lupa-de-contratos",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply lupa --local && wrangler dev",
+    "test": "node --test test/*.test.js",
+    "deploy": "wrangler d1 migrations apply lupa --remote && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  }
+}

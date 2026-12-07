@@ -1,0 +1,4 @@
+# Copie para .dev.vars só para rodar no computador (npm run dev). NUNCA envie o .dev.vars para o GitHub.
+MODO_DEV = "1"             # libera o login de teste e a IA falsa, só em localhost
+IA_PROVEDOR = "falso"      # IA de mentira, responde na hora e não gasta nada
+SESSAO_SEGREDO = "qualquer-texto-comprido-so-para-teste"

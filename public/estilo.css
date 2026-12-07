@@ -1,0 +1,26 @@
+/* Base visual compartilhada (site, ferramenta e páginas legais).
+   VOICE: calma e direta, como um amigo que entende de contrato lendo junto com você.
+   IDEA: o contrato impresso marcado com marca-texto por quem leu com cuidado.
+   COLOUR and TYPE: papel branco, tinta quase preta, marca-texto amarelo e coral; Source Serif no contrato, Manrope na interface. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#e9edf1,#0f1317);--paper:light-dark(#ffffff,#1a2027);--ink:light-dark(#14181d,#e6eaee);
+  --soft:light-dark(#5a636d,#9aa4ae);--line:light-dark(#d5dbe1,#2c343d);
+  --amarelo:light-dark(#ffe14d,#6b5a00);--coral:light-dark(#ffb3a3,#7a2e22);--coralInk:light-dark(#b3321b,#ff9b86);
+  --azul:light-dark(#1f4fd1,#8fb0ff)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+a{color:var(--azul)}
+button,input,textarea{font:inherit;color:inherit}
+button,.botao{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;padding:0 18px;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-weight:600;text-decoration:none;color:var(--ink)}
+button:disabled{opacity:.6;cursor:wait}
+.primario{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button:focus-visible,.botao:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,mark:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.barra{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:14px;padding-bottom:6px;min-height:60px}
+.marca{font-weight:700;font-size:18px;color:var(--ink);text-decoration:none}
+.rodape{border-top:1px solid var(--line);padding-top:22px;padding-bottom:40px;font-size:14px;color:var(--soft)}
+.rodape p{margin:0 0 8px}
+.rodape nav{display:flex;gap:16px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

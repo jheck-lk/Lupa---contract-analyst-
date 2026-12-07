@@ -1,0 +1,34 @@
+# Configuração do Cloudflare. Tudo aqui cabe no plano grátis.
+name = "lupa"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+
+# Páginas (site de venda, ferramenta, termos) ficam na pasta public/.
+# O que começa com /api/ passa pelo Worker.
+[assets]
+directory = "public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# Banco de dados (contas, créditos e registros de acesso). Nunca guarda contratos.
+# Depois de criar o banco no painel da Cloudflare, cole o ID dele abaixo.
+[[d1_databases]]
+binding = "DB"
+database_name = "lupa"
+database_id = "COLE_AQUI_O_ID_DO_BANCO"
+migrations_dir = "migrations"
+
+# Uma vez por dia: apaga registros de acesso com mais de 6 meses (Marco Civil, art. 15).
+[triggers]
+crons = ["17 6 * * *"]
+
+# Não envia logs para o painel: assim nenhum pedaço de contrato aparece em log.
+[observability]
+enabled = false
+
+# Configurações que não são segredo. Os segredos (chaves) vão no painel, em "Variables and Secrets":
+#   GEMINI_CHAVE ou ANTHROPIC_CHAVE, TURNSTILE_SEGREDO, SESSAO_SEGREDO
+[vars]
+IA_PROVEDOR = "gemini"           # "gemini" (testes com contratos inventados) ou "claude" (produção)
+GOOGLE_CLIENT_ID = ""            # ID do cliente OAuth do Google (login)
+TURNSTILE_SITE_KEY = ""          # chave pública do Turnstile (anti-robô)

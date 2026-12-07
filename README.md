@@ -20,12 +20,21 @@ Dá para fazer tudo pelo navegador do celular.
 4. **Conecte o GitHub**: *Workers & Pages* → *Create* → *Import a repository* → escolha este repositório. Em *Deploy command* coloque `npm run deploy`. Salve e espere publicar.
 5. **Crie os segredos**: no Worker `lupa` → *Settings* → *Variables and Secrets* → *Add* → tipo **Secret**:
    - `SESSAO_SEGREDO`: um texto comprido e aleatório (uns 40 caracteres).
-   - `GEMINI_CHAVE`: sua chave do Gemini (**só para testes com contratos inventados**: o plano grátis do Gemini usa os dados enviados).
-   - Com clientes de verdade: troque `IA_PROVEDOR` para `"claude"` no `wrangler.toml` e crie o segredo `ANTHROPIC_CHAVE`.
+   - `ANTHROPIC_CHAVE`: a chave da API do Claude (paga por uso; pelos termos comerciais, não treina com os contratos). O Gemini grátis foi retirado porque usa os dados enviados.
 6. **Login com Google**: em console.cloud.google.com → *APIs e serviços* → *Credenciais* → *Criar ID do cliente OAuth* → tipo *Aplicativo da Web* → em *Origens JavaScript autorizadas* coloque o endereço do seu Worker (ex.: `https://lupa.SEU-USUARIO.workers.dev`). Copie o **ID do cliente** para `GOOGLE_CLIENT_ID` no `wrangler.toml`.
 7. **Anti-robô (Turnstile)**: no painel da Cloudflare → *Turnstile* → *Add widget* → coloque o mesmo endereço. Copie a **Site Key** para `TURNSTILE_SITE_KEY` no `wrangler.toml` e crie o segredo `TURNSTILE_SEGREDO` com a **Secret Key**.
 
 O ID do cliente do Google e a Site Key do Turnstile são públicos, por isso ficam no `wrangler.toml`. As chaves secretas ficam **só** no painel, nunca no código.
+
+## Versão de teste dentro do Claude (sem custo de API)
+
+Enquanto não há chave de API, os testes manuais rodam numa versão da Lupa publicada como artefato no Claude: a análise usa o Claude da conta de quem abre, sem servidor, login ou créditos.
+
+```
+node scripts/artefato.mjs   # gera dist/lupa-artefato.html
+```
+
+Antes de colar contratos de verdade, confira em claude.ai, nas configurações de privacidade, se o uso das conversas para melhorar os modelos está desligado, e peça para apagarem nomes, CPFs e endereços.
 
 ## Rodar no computador (para programar)
 

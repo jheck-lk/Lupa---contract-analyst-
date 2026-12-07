@@ -3,84 +3,90 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Analisar contrato · Lupa de contratos</title>
+<title>Analisar contrato | Lupa de contratos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400..600&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/estilo.css">
 <style>
-/* LAYOUT: veredito no topo, folha à esquerda e notas à direita; no celular, tudo em uma coluna. */
-.conta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
-.conta strong{color:var(--ink)}
-.conta button{min-height:36px;padding:0 12px;font-size:14px}
-.topo{padding-top:14px;padding-bottom:18px}
-.topo .primario{margin-top:16px;min-height:52px;font-size:17px;padding:0 24px}
-.topo h1{font-size:clamp(30px,5vw,44px);font-weight:700}
-.topo p{margin:8px 0 0;color:var(--soft);max-width:62ch}
+/* LAYOUT: veredito no topo; a folha do contrato à esquerda e as anotações na margem, à direita.
+   No celular, tudo numa coluna. As anotações seguem a ideia da caneta: linha na margem, sem caixas. */
+.conta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--suave)}
+.conta strong{color:var(--tinta);font-weight:600}
+.conta button{min-height:38px;padding:0 14px;font-size:14px}
+.topo{padding-block:18px 26px}
+.topo h1{font-size:clamp(34px,5vw,52px);font-weight:500;letter-spacing:-.02em}
+.topo p{margin:12px 0 0;color:var(--suave);max-width:56ch}
+.topo .primario{margin-top:22px;min-height:54px;padding:0 26px;font-size:17px}
 
-.veredito{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px}
-.selo{flex:none;font-weight:700;font-size:15px;padding:8px 14px;border-radius:999px;white-space:nowrap}
-.selo.alto{background:var(--coral);color:light-dark(#5c1608,#ffe5df)}
-.selo.medio{background:var(--amarelo);color:light-dark(#3d3300,#fff6c2)}
-.selo.baixo{background:light-dark(#dfe7ff,#1d2c55);color:var(--azul)}
-.veredito p{margin:0;flex:1 1 300px}
-.aviso-ia{font-size:13px;color:var(--soft);margin:0 0 14px}
+.veredito{display:flex;gap:14px 18px;align-items:baseline;flex-wrap:wrap;padding-block:18px 6px;border-top:1.5px solid var(--tinta)}
+.selo{flex:none;font:600 22px/1.2 var(--serif);padding:0 4px;border-radius:2px}
+.selo.alto{background:linear-gradient(transparent 50%,var(--rosa) 50%)}
+.selo.medio{background:linear-gradient(transparent 50%,var(--amarelo) 50%)}
+.selo.baixo{background:linear-gradient(transparent 50%,light-dark(#bcd0ff,#2a3d78) 50%)}
+.veredito p{margin:0;flex:1 1 320px;font-size:17px}
+.aviso-ia{font-size:14px;color:var(--suave);margin:4px 0 22px;max-width:70ch}
 
-.mesa{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start;padding-bottom:40px}
-@media(max-width:860px){.mesa{grid-template-columns:minmax(0,1fr)}}
-.folha{background:var(--paper);border-radius:6px;box-shadow:0 1px 0 var(--line),0 18px 40px -24px rgba(0,0,0,.35);padding:clamp(18px,4vw,44px)}
-.folha .texto,.folha textarea{font:17px/1.7 "Source Serif 4",Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}
-.folha textarea{width:100%;min-height:440px;border:1px dashed var(--line);border-radius:8px;padding:14px;background:transparent;resize:vertical}
-mark{border-radius:3px;padding:1px 2px;cursor:pointer;color:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-mark.alto{background:var(--coral)}mark.atencao{background:var(--amarelo)}
-mark.ativo{outline:2px solid var(--ink)}
-.acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-.robo{margin-top:14px;min-height:0}
-.dica{font-size:14px;color:var(--soft);margin:10px 0 0}
-.status{font-size:14px;color:var(--soft);margin-top:10px;min-height:22px}
-.entrar-aqui{margin-top:12px}
+.mesa{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;padding-bottom:56px}
+@media(max-width:880px){.mesa{grid-template-columns:minmax(0,1fr)}}
+.folha{background:var(--folha);border-radius:4px;box-shadow:0 1px 0 var(--linha),0 30px 60px -40px light-dark(rgba(26,34,56,.45),rgba(0,0,0,.7));padding:clamp(20px,4vw,48px)}
+.folha .texto,.folha textarea{font:17px/1.8 var(--serif);white-space:pre-wrap;overflow-wrap:anywhere}
+.folha textarea{width:100%;min-height:460px;border:1.5px dashed var(--linha);border-radius:4px;padding:16px;background:transparent;resize:vertical}
+.folha textarea:focus{border-color:var(--caneta);outline:none}
+.folha mark{cursor:pointer}
+mark.ativo{outline:2px solid var(--tinta);outline-offset:1px}
+.acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.robo{margin-top:16px}
+.dica{font-size:14px;color:var(--suave);margin:12px 0 0}
+.status{font-size:15px;color:var(--tinta);margin:12px 0 0;min-height:22px}
+.status:empty{margin:0}
+.entrar-aqui{margin-top:14px}
 
-.notas{display:grid;gap:12px}
-.notas h2{font-size:20px;margin-bottom:2px}
-.nota{background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--amarelo);border-radius:10px;padding:14px 16px;scroll-margin-top:16px}
-.nota.alto{border-left-color:var(--coral)}
-.nota.ativo{border-color:var(--ink)}
-.nota h3{font-size:17px}
-.nota .tag{font-size:13px;font-weight:700;color:var(--soft)}
-.nota.alto .tag{color:var(--coralInk)}
-.nota p{margin:6px 0 0}
-.nota .pedir{font-size:15px;color:var(--soft)}
-.vazio{color:var(--soft)}
+.notas{display:grid;gap:22px;position:sticky;top:16px}
+@media(max-width:880px){.notas{position:static;order:-1}}
+.notas h2{font-size:24px;font-weight:500}
+.nota{border-left:3px solid var(--caneta);padding:2px 0 2px 14px;scroll-margin-top:16px;cursor:pointer;color:var(--caneta)}
+.nota.alto{border-left-color:var(--rosaTinta);color:var(--rosaTinta)}
+.nota.ativo{border-left-width:6px;padding-left:11px}
+.nota .tag{font-size:14px;font-weight:600}
+.nota h3{font:600 19px/1.25 var(--serif);color:var(--tinta);margin-top:2px}
+.nota p{margin:6px 0 0;color:var(--tinta)}
+.nota .pedir{color:var(--suave);font-size:15px}
+.nota .pedir strong{color:var(--tinta);font-weight:600}
+.vazio{color:var(--suave)}
 /* Pontos escondidos da análise grátis: o texto é de mentira; o de verdade nunca chega ao navegador. */
-.escondidos{position:relative;display:grid;gap:12px}
-.escondidos .nota{filter:blur(5px);user-select:none;pointer-events:none}
-.desbloquear{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:16px}
-.desbloquear p{margin:0;font-weight:700;font-size:18px;background:var(--paper);padding:6px 12px;border-radius:8px}
+.escondidos{position:relative}
+.escondidos>div:first-child{display:grid;gap:22px;filter:blur(5px);user-select:none;pointer-events:none}
+.desbloquear{position:absolute;inset:-8px;display:grid;place-content:center;justify-items:start;gap:12px;padding:20px;background:light-dark(rgba(246,247,243,.55),rgba(17,21,31,.55))}
+.desbloquear p{margin:0;font:600 22px/1.2 var(--serif)}
 </style>
 </head>
 <body>
 
 <div class="wrap barra">
-  <a class="marca" href="/">Lupa de contratos</a>
+  <a class="marca" href="/" aria-label="Lupa de contratos, início">
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="var(--amarelo)" stroke="var(--tinta)" stroke-width="2.2"/><path d="M18.5 18.5 25 25" stroke="var(--tinta)" stroke-width="3" stroke-linecap="round"/></svg>
+    Lupa de contratos
+  </a>
   <div class="conta" id="conta" aria-live="polite"></div>
 </div>
 
 <header class="wrap topo">
   <h1>Analise seu contrato</h1>
-  <p>Cole o texto e veja, em linguagem simples, o que pode te prejudicar antes de assinar. A primeira análise é grátis.</p>
-  <button id="btTopo" class="primario">Analisar meu contrato</button>
+  <p id="intro">Cole o texto e veja, em linguagem simples, o que pode te prejudicar antes de assinar. Abaixo, um exemplo de como fica.</p>
+  <button id="btTopo" class="primario">Colar meu contrato</button>
 </header>
 
 <section class="wrap" aria-live="polite" id="resultado">
   <div class="veredito" id="veredito"></div>
-  <p class="aviso-ia" id="amostra">Exemplo: contrato inventado para mostrar como a Lupa funciona.</p>
-  <p class="aviso-ia">Leitura feita por IA, para apoiar você. Não é consultoria jurídica e pode deixar passar pontos importantes.</p>
+  <p class="aviso-ia"><span id="amostra">Exemplo com um contrato inventado. </span>Leitura feita por IA, para apoiar você: não é consultoria jurídica e pode deixar passar pontos importantes.</p>
 </section>
 
 <main class="wrap mesa">
   <div class="folha">
     <div class="texto" id="texto"></div>
-    <textarea id="campo" hidden aria-label="Texto do contrato" placeholder="Cole aqui o texto do contrato…"></textarea>
-    <p class="dica" id="dica" hidden>Dica: se quiser, apague CPFs e endereços antes de colar. A análise funciona do mesmo jeito. O texto não fica guardado.</p>
+    <textarea id="campo" hidden aria-label="Texto do contrato" placeholder="Cole aqui o texto do contrato"></textarea>
+    <p class="dica" id="dica" hidden>Se quiser, apague nomes, CPFs e endereços antes de colar. A análise funciona do mesmo jeito, e o texto não fica guardado.</p>
     <div class="robo" id="robo" hidden></div>
     <div class="acoes" id="acoes" hidden>
       <button id="btAnalisar" class="primario">Analisar contrato</button>
@@ -95,7 +101,7 @@ mark.ativo{outline:2px solid var(--ink)}
 
 <footer class="wrap rodape">
   <p>A Lupa ajuda a entender o contrato, mas não substitui um advogado. Em contrato de valor alto, consulte um profissional.</p>
-  <p>[RAZÃO SOCIAL] · CNPJ [NÚMERO] · [ENDEREÇO] · Privacidade: [E-MAIL DE PRIVACIDADE]</p>
+  <p>[RAZÃO SOCIAL], CNPJ [NÚMERO], [ENDEREÇO]. Privacidade: [E-MAIL DE PRIVACIDADE]</p>
   <nav><a href="/termos.html">Termos de Uso</a><a href="/privacidade.html">Política de Privacidade</a></nav>
 </footer>
 
@@ -178,7 +184,7 @@ const cartao = (p, i) => `
       <span class="tag">${p.risco === "alto" ? "Risco alto" : "Atenção"}</span>
       <h3>${esc(p.titulo)}</h3>
       <p>${esc(p.explicacao)}</p>
-      ${p.pedir ? `<p class="pedir">O que pedir: ${esc(p.pedir)}</p>` : ""}
+      ${p.pedir ? `<p class="pedir"><strong>O que pedir:</strong> ${esc(p.pedir)}</p>` : ""}
     </article>`;
 
 // Texto de mentira para os cartões borrados (os pontos de verdade ficam no servidor).
@@ -212,7 +218,10 @@ $("notas").addEventListener("click", e => {
   ativar(n.dataset.i); document.querySelector(`mark[data-i="${n.dataset.i}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
 });
 
-function render() { mostrarVeredito(); mostrarTexto(); mostrarNotas(); }
+function render() {
+  mostrarVeredito(); mostrarTexto(); mostrarNotas();
+  if (analise !== ANALISE_EXEMPLO) { $("intro").textContent = "Este é o resultado do seu contrato. Toque num trecho grifado para ver a explicação."; $("btTopo").textContent = "Analisar outro contrato"; }
+}
 
 // ====== EDITAR / ANALISAR ======
 function modoEditar(on) {
@@ -238,6 +247,7 @@ async function api(caminho, corpo) {
 $("btAnalisar").onclick = async () => {
   const texto = $("campo").value.trim();
   if (texto.length < 80) { $("status").textContent = "Cole o contrato inteiro, ou pelo menos algumas cláusulas."; return; }
+  if (window.LupaLocal) return analisarLocal(texto);
   if (!usuario) {
     $("status").textContent = "Entre com sua conta Google para analisar. A primeira análise é grátis.";
     $("entrarAqui").hidden = false; mostrarBotaoGoogle($("entrarAqui")); return;
@@ -262,9 +272,29 @@ $("btAnalisar").onclick = async () => {
   }
 };
 
+// Modo de teste dentro do Claude (artefato): a análise roda com o Claude da própria conta,
+// sem servidor, sem login e sem créditos. Só existe na versão gerada por scripts/artefato.mjs.
+async function analisarLocal(texto) {
+  $("btAnalisar").disabled = true;
+  $("status").textContent = "Lendo seu contrato em partes, com calma… pode levar até 1 minuto.";
+  try {
+    const r = await window.LupaLocal.analisar(texto, (prontas, total) => {
+      $("status").textContent = `Lendo seu contrato em partes, com calma… ${prontas} de ${total} leituras prontas.`;
+    });
+    analise = { ...r, ocultos: 0 }; contrato = texto;
+    $("amostra").hidden = true;
+    modoEditar(false); render();
+    $("status").textContent = r.falhas ? `${r.falhas} de ${r.leituras} leituras falharam, então o resultado pode estar incompleto.` : "";
+    $("veredito").scrollIntoView({ behavior: "smooth" });
+  } catch (e) {
+    $("status").textContent = e.code === "rate_limited" ? "Muitos pedidos agora. Tente de novo em alguns minutos." : e.code === "not_granted" ? "Sem permissão para usar o Claude aqui." : "Não deu para analisar agora. Tente de novo.";
+  } finally { $("btAnalisar").disabled = false; }
+}
+
 // ====== CONTA ======
 function mostrarConta() {
   const el = $("conta");
+  if (window.LupaLocal) { el.innerHTML = `<span>Modo de teste: a análise usa o seu Claude</span>`; return; }
   if (!usuario) {
     el.innerHTML = `<span id="googleTopo"></span>${config.modoDev ? `<button id="btDevEntrar">Entrar (teste)</button>` : ""}`;
     mostrarBotaoGoogle($("googleTopo"));
@@ -324,7 +354,8 @@ function prepararRobo() {
 
 // ====== INÍCIO ======
 render();
-(async () => {
+if (window.LupaLocal) mostrarConta();
+else (async () => {
   try { config = await api("/api/config"); } catch { config = {}; }
   try { usuario = await api("/api/eu"); } catch { usuario = null; }
   mostrarConta();

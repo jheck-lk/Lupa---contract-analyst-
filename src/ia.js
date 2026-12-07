@@ -1,47 +1,22 @@
-// Os motores de IA. A chave fica só no servidor (segredo do Worker), nunca no navegador.
-//
-// ATENÇÃO (LGPD): o plano GRÁTIS do Gemini usa o que é enviado para melhorar os produtos do
-// Google e pode ter revisão humana. Use "gemini" só para testar com contratos INVENTADOS.
-// Com clientes de verdade, use "claude" (API comercial: não treina com os dados).
+// O motor de IA. A chave fica só no servidor (segredo do Worker), nunca no navegador.
+// Usamos a API comercial do Claude: pelos termos comerciais, os contratos enviados não são
+// usados para treinar modelos. (O Gemini grátis foi retirado: ele usa os dados enviados.)
 import { lerJSON } from "./analise.js";
 
 const espera = ms => new Promise(r => setTimeout(r, ms));
 function erroCom(codigo, msg) { const e = new Error(msg); e.code = codigo; return e; }
 
-// Modelos pequenos por padrão (a leitura por partes foi feita para eles).
-const PADROES = {
-  GEMINI_MODELO: "gemini-2.5-flash-lite",
-  GEMINI_MODELO_RESERVA: "gemini-2.5-flash", // usado se o Google tirar o modelo acima do ar
-  CLAUDE_MODELO: "claude-haiku-5-5"
-};
+// Modelo pequeno por padrão (a leitura por partes foi feita para ele).
+const PADROES = { CLAUDE_MODELO: "claude-haiku-5-5" };
 const cfg = (env, nome) => env[nome] || PADROES[nome];
 
 export function criarIA(env) {
-  const provedor = env.IA_PROVEDOR || "gemini";
+  const provedor = env.IA_PROVEDOR || "claude";
   if (provedor === "falso") {
     if (env.MODO_DEV !== "1") throw new Error("A IA falsa só funciona em modo de desenvolvimento.");
     return { perguntar: iaFalsa, simultaneas: 4 };
   }
-  if (provedor === "claude") return { perguntar: p => perguntarClaude(env, p), simultaneas: 4 };
-  return { perguntar: p => perguntarGemini(env, p), simultaneas: 3 }; // o Gemini grátis tem limite por minuto
-}
-
-async function perguntarGemini(env, prompt) {
-  if (!env.GEMINI_CHAVE) throw new Error("Falta o segredo GEMINI_CHAVE no Worker.");
-  let modelo = cfg(env, "GEMINI_MODELO");
-  for (let tentativa = 0; ; tentativa++) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_CHAVE },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } })
-    });
-    if (r.ok) { const d = await r.json(); return lerJSON(d.candidates?.[0]?.content?.parts?.[0]?.text || ""); }
-    const reserva = cfg(env, "GEMINI_MODELO_RESERVA");
-    if (r.status === 404 && modelo !== reserva) { modelo = reserva; continue; }
-    if ((r.status === 429 || r.status === 503) && tentativa < 2) { await espera(10000 * 2 ** tentativa); continue; }
-    if (r.status === 429) throw erroCom("rate_limited", "Muitos pedidos agora.");
-    throw new Error("O Gemini recusou o pedido (erro " + r.status + ").");
-  }
+  return { perguntar: p => perguntarClaude(env, p), simultaneas: 4 };
 }
 
 async function perguntarClaude(env, prompt) {

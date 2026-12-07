@@ -113,13 +113,14 @@ export function localizar(texto, trecho) {
 }
 
 // ---------- rodar várias leituras ao mesmo tempo, com limite ----------
-export async function emParalelo(tarefas, limite) {
+export async function emParalelo(tarefas, limite, aoTerminarUma = () => {}) {
   const res = new Array(tarefas.length); let proxima = 0;
   async function trabalhador() {
     while (proxima < tarefas.length) {
       const i = proxima++;
       try { res[i] = { ok: true, valor: await tarefas[i]() }; }
       catch (erro) { res[i] = { ok: false, erro }; }
+      aoTerminarUma();
     }
   }
   await Promise.all(Array.from({ length: Math.min(limite, tarefas.length) }, trabalhador));
@@ -175,13 +176,15 @@ export function lerJSON(t) {
 }
 
 // ---------- a análise completa ----------
-export async function analisar(texto, perguntar, simultaneas = 3) {
+export async function analisar(texto, perguntar, simultaneas = 3, aoProgresso = () => {}) {
   const partes = dividirEmPartes(texto);
   const tarefas = [
     () => perguntar(pedidoChecagem(texto)), // a checagem final vai primeiro: ela também dá o resumo
     ...partes.map((p, i) => () => perguntar(pedidoParte(p, i + 1, partes.length)))
   ];
-  const res = await emParalelo(tarefas, simultaneas);
+  let prontas = 0;
+  aoProgresso(0, tarefas.length);
+  const res = await emParalelo(tarefas, simultaneas, () => aoProgresso(++prontas, tarefas.length));
   const certos = res.filter(r => r.ok).map(r => r.valor);
   if (!certos.length) throw res[0].erro;
   const pontos = juntar(certos, texto);

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova senha | Lupa de contratos</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/estilo.css">
+<script src="/js/comum.js" defer></script>
+</head>
+<body>
+<header id="topo"></header>
+<main class="pagina-form">
+  <form class="caixa cartao" id="form" novalidate>
+    <div><h1>Crie uma nova senha</h1><p class="sub">Depois de trocar, as sessões abertas em outros aparelhos são encerradas.</p></div>
+    <div class="campo">
+      <label for="senha">Nova senha</label>
+      <div class="com-botao"><input id="senha" type="password" autocomplete="new-password" minlength="8" required><button type="button" data-olho="senha" aria-pressed="false">Mostrar</button></div>
+      <span class="ajuda">Pelo menos 8 caracteres.</span>
+    </div>
+    <div class="campo"><label for="repetir">Repita a nova senha</label><input id="repetir" type="password" autocomplete="new-password" required></div>
+    <div id="aviso" role="alert" hidden></div>
+    <button class="btn primario grande cheio" id="bt">Salvar nova senha</button>
+  </form>
+</main>
+<script>
+addEventListener("DOMContentLoaded", () => {
+  const { api, aviso, olhoSenha, ocupado, esc } = Lupa;
+  const $ = id => document.getElementById(id);
+  const codigo = location.hash.slice(1);
+  history.replaceState(null, "", location.pathname); // tira o código da barra de endereço
+  olhoSenha();
+  if (!codigo) { aviso($("aviso"), "erro", 'Link incompleto. Peça um novo em <a href="/recuperar-senha/">Esqueci minha senha</a>.'); $("bt").disabled = true; }
+  $("form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const senha = $("senha").value;
+    if (senha !== $("repetir").value) return aviso($("aviso"), "erro", "As duas senhas não são iguais.");
+    try {
+      await ocupado($("bt"), "Salvando…", () => api("/api/nova-senha", { codigo, senha }));
+      $("form").innerHTML = '<div><h1>Senha trocada</h1><p class="sub" style="margin-top:8px">Agora é só entrar com a senha nova.</p></div><a class="btn primario grande cheio" href="/entrar/">Entrar</a>';
+    } catch (err) { aviso($("aviso"), "erro", esc(err.message)); }
+  });
+});
+</script>
+<footer id="rodape"></footer>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preços | Lupa de contratos</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/estilo.css">
+<script src="/js/comum.js" defer></script>
+</head>
+<body>
+<header id="topo"></header>
+<main>
+  <section class="wrap secao">
+    <div class="cabeca centro">
+      <h1 class="titulo-pagina">Pague só quando precisar</h1>
+      <p>A primeira análise é grátis. Depois, escolha entre pagar por análise, comprar um pacote ou assinar o plano mensal.</p>
+    </div>
+    <div id="avisoPlanos" role="alert" hidden style="margin-bottom:16px"></div>
+    <div class="planos" id="planos"></div>
+    <p class="nota-planos">Preços em reais. Pagamento pelo Mercado Pago: a Lupa não vê nem guarda os dados do seu cartão.</p>
+  </section>
+  <section class="wrap secao" style="padding-top:0">
+    <div class="cabeca"><h2>Dúvidas sobre pagamento</h2></div>
+    <div class="perguntas">
+      <details><summary>Quais formas de pagamento posso usar?</summary><p>Na análise avulsa e no pacote: Pix, cartão de crédito ou boleto. No plano mensal: cartão de crédito, cobrado automaticamente todo mês.</p></details>
+      <details><summary>Quando as análises entram no meu saldo?</summary><p>No Pix e no cartão, em poucos segundos depois da aprovação. No boleto, quando o banco confirmar o pagamento, o que pode levar até 3 dias úteis.</p></details>
+      <details><summary>As análises do pacote vencem?</summary><p>Não. Elas ficam no seu saldo até você usar.</p></details>
+      <details><summary>Como cancelo o plano mensal?</summary><p>Em Minha conta, no botão Cancelar plano mensal. Não há multa. As análises que já estão no seu saldo continuam valendo.</p></details>
+      <details><summary>E se a análise der erro?</summary><p>Se a leitura falhar ou ficar incompleta, a análise não é cobrada e volta para o seu saldo automaticamente.</p></details>
+      <details><summary>Posso pedir o dinheiro de volta?</summary><p>Sim. Você pode desistir de uma compra em até 7 dias, como garante o Código de Defesa do Consumidor. Fale com a gente pela página de contato.</p></details>
+    </div>
+  </section>
+</main>
+<script>
+addEventListener("DOMContentLoaded", async () => {
+  const [c, u] = await Promise.all([Lupa.config(), Lupa.eu()]);
+  Lupa.planos(document.getElementById("planos"), c.produtos, u);
+  if (u && !c.pagamentoAtivo) Lupa.aviso(document.getElementById("avisoPlanos"), "info", "Os pagamentos ainda estão sendo configurados. Volte em breve.");
+});
+</script>
+<footer id="rodape"></footer>
+</body>
+</html>

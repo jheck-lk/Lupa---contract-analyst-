@@ -16,10 +16,12 @@ function trocar(de, para) {
 }
 
 trocar('<link rel="stylesheet" href="/estilo.css">', `<style>\n${css}</style>`);
-trocar('<a class="marca" href="/"', '<a class="marca" href="#"');
 trocar('<title>Analisar contrato | Lupa de contratos</title>', "<title>Lupa de contratos (teste)</title>");
-// Termos e Privacidade não existem dentro do artefato.
-html = html.replace(/\s*<nav><a href="\/termos\.html">.*?<\/nav>/, "");
+// No artefato não há site em volta: sem menu, sem rodapé com links, sem login.
+trocar('<script src="/js/comum.js" defer></script>', "");
+trocar('<link rel="icon" href="/favicon.svg">', "");
+trocar('<header id="topo"></header>', `<header class="topo"><div class="wrap"><span class="logo"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="#ffd93d" stroke="#101828" stroke-width="2.4"/><path d="M18.5 18.5 25 25" stroke="#101828" stroke-width="3.2" stroke-linecap="round"/></svg><span>Lupa de contratos</span></span></div></header>`);
+trocar('<footer id="rodape"></footer>', "");
 
 const motor = `<script>
 {

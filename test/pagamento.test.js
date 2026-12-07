@@ -1,0 +1,74 @@
+// Testa a liberação de créditos com um Mercado Pago de mentira (sem rede, sem conta).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { processarNotificacao, notificacaoAutentica } from "../src/pagamento.js";
+
+// Banco de mentira: só entende os comandos que pagamento.js usa.
+function bancoFalso() {
+  const usuarios = { 7: { id: 7, creditos: 0, assinatura_id: "pre1", assinatura_status: null } }, compras = new Map();
+  return {
+    usuarios, compras,
+    prepare(sql) {
+      return { bind: (...v) => ({
+        async run() {
+          if (sql.startsWith("INSERT OR IGNORE INTO compras")) { if (compras.has(v[1])) return { meta: { changes: 0 } }; compras.set(v[1], v); return { meta: { changes: 1 } }; }
+          if (sql.startsWith("UPDATE usuarios SET creditos")) { usuarios[v[1]].creditos += v[0]; return { meta: { changes: 1 } }; }
+          if (sql.startsWith("UPDATE usuarios SET assinatura_id")) { Object.assign(usuarios[v[2]], { assinatura_id: v[0], assinatura_status: v[1] }); return { meta: { changes: 1 } }; }
+          throw new Error("SQL inesperado: " + sql);
+        },
+        async first() { if (sql.includes("WHERE assinatura_id")) return Object.values(usuarios).find(u => u.assinatura_id === v[0]) || null; throw new Error(sql); }
+      }) };
+    }
+  };
+}
+
+function mpFalso(respostas) {
+  globalThis.fetch = async url => {
+    const chave = Object.keys(respostas).find(k => url.endsWith(k));
+    return new Response(JSON.stringify(respostas[chave] || {}), { status: chave ? 200 : 404 });
+  };
+}
+
+test("pagamento aprovado libera os créditos uma vez só", async () => {
+  const env = { MP_ACESSO: "TEST", DB: bancoFalso() };
+  mpFalso({ "/v1/payments/55": { id: 55, status: "approved", transaction_amount: 49.9, external_reference: "compra:7:pacote" } });
+  assert.deepEqual(await processarNotificacao(env, "payment", "55"), { creditado: 5 });
+  assert.deepEqual(await processarNotificacao(env, "payment", "55"), { repetido: true }); // aviso repetido
+  assert.equal(env.DB.usuarios[7].creditos, 5);
+});
+
+test("pagamento pendente, recusado ou com valor menor não libera nada", async () => {
+  const env = { MP_ACESSO: "TEST", DB: bancoFalso() };
+  mpFalso({
+    "/v1/payments/1": { id: 1, status: "pending", transaction_amount: 14.9, external_reference: "compra:7:avulsa" },
+    "/v1/payments/2": { id: 2, status: "rejected", transaction_amount: 14.9, external_reference: "compra:7:avulsa" },
+    "/v1/payments/3": { id: 3, status: "approved", transaction_amount: 1, external_reference: "compra:7:pacote" },
+    "/v1/payments/4": { id: 4, status: "approved", transaction_amount: 14.9, external_reference: "outra-coisa" }
+  });
+  for (const id of ["1", "2", "3", "4"]) assert.equal(await processarNotificacao(env, "payment", id), null);
+  assert.equal(env.DB.usuarios[7].creditos, 0);
+});
+
+test("assinatura: status atualizado e cada cobrança mensal libera 10 análises", async () => {
+  const env = { MP_ACESSO: "TEST", DB: bancoFalso() };
+  mpFalso({
+    "/preapproval/pre1": { id: "pre1", status: "authorized", external_reference: "assinatura:7" },
+    "/authorized_payments/900": { id: 900, preapproval_id: "pre1", status: "processed", transaction_amount: 39.9 }
+  });
+  await processarNotificacao(env, "subscription_preapproval", "pre1");
+  assert.equal(env.DB.usuarios[7].assinatura_status, "authorized");
+  assert.deepEqual(await processarNotificacao(env, "subscription_authorized_payment", "900"), { creditado: 10 });
+  assert.deepEqual(await processarNotificacao(env, "subscription_authorized_payment", "900"), { repetido: true });
+  assert.equal(env.DB.usuarios[7].creditos, 10);
+});
+
+test("notificação com assinatura secreta errada é recusada", async () => {
+  const env = { MP_WEBHOOK_SEGREDO: "segredo" };
+  const req = new Request("https://x/api/webhooks/mercadopago", { headers: { "x-signature": "ts=1,v1=abc", "x-request-id": "r" } });
+  assert.equal(await notificacaoAutentica(env, req, "55"), false);
+  const manifesto = "id:55;request-id:r;ts:1;";
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode("segredo"), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const v1 = Buffer.from(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(manifesto))).toString("hex");
+  const certa = new Request("https://x/", { headers: { "x-signature": `ts=1,v1=${v1}`, "x-request-id": "r" } });
+  assert.equal(await notificacaoAutentica(env, certa, "55"), true);
+});

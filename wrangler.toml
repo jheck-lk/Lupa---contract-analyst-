@@ -9,6 +9,7 @@ compatibility_date = "2026-11-01"
 directory = "public"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
+not_found_handling = "404-page"   # endereço que não existe mostra public/404.html
 
 # Banco de dados (contas, créditos e registros de acesso). Nunca guarda contratos.
 # Depois de criar o banco no painel da Cloudflare, cole o ID dele abaixo.
@@ -27,9 +28,15 @@ crons = ["17 6 * * *"]
 enabled = false
 
 # Configurações que não são segredo. Os segredos (chaves) vão no painel, em "Variables and Secrets":
-#   ANTHROPIC_CHAVE e/ou GEMINI_CHAVE (só de plano pago), TURNSTILE_SEGREDO, SESSAO_SEGREDO
+#   SESSAO_SEGREDO     texto aleatório longo (assina o login)
+#   ANTHROPIC_CHAVE e/ou GEMINI_CHAVE (Gemini só de plano pago)
+#   TURNSTILE_SEGREDO  anti-robô
+#   RESEND_CHAVE       envio de e-mails (confirmar e-mail, nova senha)
+#   MP_ACESSO          Access Token do Mercado Pago (comece com o de TESTE)
+#   MP_WEBHOOK_SEGREDO assinatura secreta das notificações do Mercado Pago (opcional, recomendado)
 [vars]
 IA_PROVEDOR = "claude"           # "claude" ou "gemini" (Gemini só com faturamento ativado)
 IA_RESERVA = ""                  # opcional: o outro motor, usado se o principal falhar
 GOOGLE_CLIENT_ID = ""            # ID do cliente OAuth do Google (login)
 TURNSTILE_SITE_KEY = ""          # chave pública do Turnstile (anti-robô)
+EMAIL_REMETENTE = ""             # ex.: "Lupa de contratos <nao-responda@seudominio.com.br>" (domínio verificado no Resend)

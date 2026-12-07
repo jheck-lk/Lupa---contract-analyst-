@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Criar conta | Lupa de contratos</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/estilo.css">
+<script src="/js/comum.js" defer></script>
+</head>
+<body>
+<header id="topo"></header>
+<main class="pagina-form">
+  <form class="caixa cartao" id="form" novalidate>
+    <div><h1>Criar conta</h1><p class="sub">A primeira análise é grátis. Não pedimos cartão.</p></div>
+    <div class="google" id="google"></div>
+    <p class="letra-miuda" id="aceiteGoogle">Ao continuar com o Google, você aceita os <a href="/termos.html">Termos de Uso</a> e a <a href="/privacidade.html">Política de Privacidade</a>.</p>
+    <div class="ou" id="ou">ou com e-mail</div>
+    <div class="campo"><label for="nome">Seu nome</label><input id="nome" type="text" autocomplete="name" maxlength="120"></div>
+    <div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" inputmode="email" required></div>
+    <div class="campo">
+      <label for="senha">Senha</label>
+      <div class="com-botao"><input id="senha" type="password" autocomplete="new-password" minlength="8" required aria-describedby="ajudaSenha"><button type="button" data-olho="senha" aria-pressed="false">Mostrar</button></div>
+      <span class="ajuda" id="ajudaSenha">Pelo menos 8 caracteres.</span>
+    </div>
+    <label class="marcar"><input type="checkbox" id="aceite"> <span>Li e aceito os <a href="/termos.html" target="_blank">Termos de Uso</a> e a <a href="/privacidade.html" target="_blank">Política de Privacidade</a>.</span></label>
+    <div id="robo"></div>
+    <div id="aviso" role="alert" hidden></div>
+    <button class="btn primario grande cheio" id="bt">Criar conta</button>
+    <p class="rodape-caixa">Já tem conta? <a href="/entrar/">Entrar</a></p>
+  </form>
+  <div class="caixa cartao" id="pronto" hidden>
+    <h1>Confirme seu e-mail</h1>
+    <p>Enviamos um link para <strong id="paraEmail"></strong>. Abra o e-mail e toque em Confirmar para liberar sua análise grátis. Se não aparecer em alguns minutos, olhe a pasta de spam.</p>
+    <div id="avisoPronto" hidden></div>
+    <a class="btn primario grande cheio" href="/app/">Ir para a análise</a>
+    <p class="rodape-caixa">E-mail errado? Exclua a conta em <a href="/conta/">Minha conta</a> e crie de novo.</p>
+  </div>
+</main>
+<script>
+addEventListener("DOMContentLoaded", async () => {
+  const { api, eu, voltarPara, robo, botaoGoogle, aviso, olhoSenha, ocupado, esc } = Lupa;
+  const $ = id => document.getElementById(id);
+  if (await eu()) return location.replace(voltarPara());
+  olhoSenha();
+  const r = await robo($("robo"));
+  if (!(await botaoGoogle($("google"), () => location.href = voltarPara(), e => aviso($("aviso"), "erro", esc(e.message))))) { $("ou").hidden = true; $("aceiteGoogle").hidden = true; }
+  $("form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const dados = { nome: $("nome").value.trim(), email: $("email").value.trim(), senha: $("senha").value, aceite: $("aceite").checked };
+    if (!dados.email || !dados.senha) return aviso($("aviso"), "erro", "Preencha o e-mail e a senha.");
+    if (dados.senha.length < 8) return aviso($("aviso"), "erro", "A senha precisa ter pelo menos 8 caracteres.");
+    if (!dados.aceite) return aviso($("aviso"), "erro", "Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.");
+    if (r.ativo && !r.token()) return aviso($("aviso"), "erro", "Espere a confirmação de que você não é um robô.");
+    aviso($("aviso"));
+    try {
+      const u = await ocupado($("bt"), "Criando conta…", () => api("/api/cadastrar", { ...dados, turnstile: r.token() }));
+      $("form").hidden = true; $("pronto").hidden = false; $("paraEmail").textContent = u.email;
+      if (u.linkDev) aviso($("avisoPronto"), "info", `Modo de teste: o e-mail não é enviado. <a href="${esc(u.linkDev)}">Abrir o link de confirmação</a>`);
+      Lupa.montarTopo(u);
+    } catch (err) { aviso($("aviso"), "erro", esc(err.message)); r.reset(); }
+  });
+});
+</script>
+<footer id="rodape"></footer>
+</body>
+</html>

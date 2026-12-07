@@ -33,7 +33,8 @@ export async function verificarTokenGoogle(token, clientId) {
   return { googleId: dados.sub, email: dados.email, nome: dados.name || "" };
 }
 
-// ---------- sessão da Lupa: cookie "id.validade.assinatura" ----------
+// ---------- sessão da Lupa: cookie "id.versao.validade.assinatura" ----------
+// A versão vem do banco (usuarios.sessao_versao): ao trocar a senha ela muda e as outras sessões caem.
 const COOKIE = "lupa_sessao";
 const DURACAO = 30 * 24 * 60 * 60; // 30 dias
 
@@ -42,21 +43,22 @@ async function chaveHmac(segredo) {
   return crypto.subtle.importKey("raw", texto(segredo), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
 }
 
-export async function cookieDeSessao(usuarioId, segredo, seguro = true) {
-  const valor = `${usuarioId}.${Math.floor(Date.now() / 1000) + DURACAO}`;
+export async function cookieDeSessao(usuarioId, versao, segredo, seguro = true) {
+  const valor = `${usuarioId}.${versao}.${Math.floor(Date.now() / 1000) + DURACAO}`;
   const ass = await crypto.subtle.sign("HMAC", await chaveHmac(segredo), texto(valor));
   return `${COOKIE}=${valor}.${b64url.deBytes(ass)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${DURACAO}${seguro ? "; Secure" : ""}`;
 }
 
 export const cookieDeSaida = (seguro = true) => `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${seguro ? "; Secure" : ""}`;
 
+// Devolve { id, versao } ou null. Quem chama confere a versão no banco.
 export async function lerSessao(request, segredo) {
   const m = (request.headers.get("Cookie") || "").match(new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]+)`));
   if (!m) return null;
-  const [id, validade, ass] = m[1].split(".");
-  if (!id || !validade || !ass || Number(validade) < Date.now() / 1000) return null;
+  const [id, versao, validade, ass] = m[1].split(".");
+  if (!id || !versao || !validade || !ass || Number(validade) < Date.now() / 1000) return null;
   try {
-    const ok = await crypto.subtle.verify("HMAC", await chaveHmac(segredo), b64url.paraBytes(ass), texto(`${id}.${validade}`));
-    return ok ? Number(id) : null;
+    const ok = await crypto.subtle.verify("HMAC", await chaveHmac(segredo), b64url.paraBytes(ass), texto(`${id}.${versao}.${validade}`));
+    return ok ? { id: Number(id), versao: Number(versao) } : null;
   } catch { return null; }
 }

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar | Lupa de contratos</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/estilo.css">
+<script src="/js/comum.js" defer></script>
+</head>
+<body>
+<header id="topo"></header>
+<main class="pagina-form">
+  <form class="caixa cartao" id="form" novalidate>
+    <div><h1>Entrar</h1><p class="sub">Use sua conta Google ou o e-mail e a senha que você cadastrou.</p></div>
+    <div class="google" id="google"></div>
+    <div class="ou" id="ou">ou com e-mail</div>
+    <div class="campo"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" required></div>
+    <div class="campo">
+      <div class="linha-label"><label for="senha">Senha</label><a href="/recuperar-senha/">Esqueci minha senha</a></div>
+      <div class="com-botao"><input id="senha" name="senha" type="password" autocomplete="current-password" required><button type="button" data-olho="senha" aria-pressed="false">Mostrar</button></div>
+    </div>
+    <div id="robo"></div>
+    <div id="aviso" role="alert" hidden></div>
+    <button class="btn primario grande cheio" id="bt">Entrar</button>
+    <button type="button" class="btn cheio" id="btDev" hidden>Entrar sem senha (só no teste)</button>
+    <p class="rodape-caixa">Ainda não tem conta? <a href="/criar-conta/">Criar conta grátis</a></p>
+  </form>
+</main>
+<script>
+addEventListener("DOMContentLoaded", async () => {
+  const { api, eu, config, voltarPara, robo, botaoGoogle, aviso, olhoSenha, ocupado, esc } = Lupa;
+  const $ = id => document.getElementById(id);
+  if (await eu()) return location.replace(voltarPara());
+  const destino = () => location.href = voltarPara();
+  olhoSenha();
+  const r = await robo($("robo"));
+  if (!(await botaoGoogle($("google"), destino, e => aviso($("aviso"), "erro", esc(e.message))))) $("ou").hidden = true;
+  if ((await config()).modoDev) { $("btDev").hidden = false; $("btDev").onclick = async () => { await api("/api/dev/entrar", { email: $("email").value || undefined }); destino(); }; }
+  $("form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const email = $("email").value.trim(), senha = $("senha").value;
+    if (!email || !senha) return aviso($("aviso"), "erro", "Preencha o e-mail e a senha.");
+    if (r.ativo && !r.token()) return aviso($("aviso"), "erro", "Espere a confirmação de que você não é um robô.");
+    aviso($("aviso"));
+    try { await ocupado($("bt"), "Entrando…", () => api("/api/entrar/senha", { email, senha, turnstile: r.token() })); destino(); }
+    catch (err) { aviso($("aviso"), "erro", esc(err.message)); r.reset(); }
+  });
+});
+</script>
+<footer id="rodape"></footer>
+</body>
+</html>

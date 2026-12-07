@@ -4,86 +4,82 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Analisar contrato | Lupa de contratos</title>
+<link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400..600&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=Source+Serif+4:opsz,wght@8..60,400..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/estilo.css">
+<script src="/js/comum.js" defer></script>
 <style>
-/* LAYOUT: veredito no topo; a folha do contrato à esquerda e as anotações na margem, à direita.
-   No celular, tudo numa coluna. As anotações seguem a ideia da caneta: linha na margem, sem caixas. */
-.conta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--suave)}
-.conta strong{color:var(--tinta);font-weight:600}
-.conta button{min-height:38px;padding:0 14px;font-size:14px}
-.topo{padding-block:18px 26px}
-.topo h1{font-size:clamp(34px,5vw,52px);font-weight:500;letter-spacing:-.02em}
-.topo p{margin:12px 0 0;color:var(--suave);max-width:56ch}
-.topo .primario{margin-top:22px;min-height:54px;padding:0 26px;font-size:17px}
-@media(max-width:600px){.topo{padding-block:8px 20px}.topo h1{font-size:30px}.topo p{font-size:16px;margin-top:8px}.topo .primario{margin-top:16px;width:100%}.barra{min-height:56px}}
+/* Resultado no topo; o contrato à esquerda e os pontos à direita. No celular, os pontos vêm primeiro. */
+.cabeca-app{padding-block:clamp(24px,4vw,44px) 20px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;flex-wrap:wrap}
+.cabeca-app h1{font-size:clamp(28px,4vw,40px)}
+.cabeca-app p{margin-top:8px;color:var(--suave);max-width:60ch}
+@media(max-width:600px){.cabeca-app .btn{width:100%}}
+.teste{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--fraco);padding:10px 14px;border:1px dashed #d0d5dd;border-radius:10px;margin-bottom:16px}
+.teste .btn{min-height:36px;font-size:14px}
 
-.veredito{padding-block:20px 4px;border-top:1.5px solid var(--tinta)}
-.veredito .nivel{font:600 clamp(26px,4vw,34px)/1.1 var(--serif);margin:0}
-.placar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
-.chip{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;padding:6px 12px 6px 8px;border-radius:999px;background:var(--folha);border:1px solid var(--linha)}
-.chip::before{content:"";width:18px;height:12px;border-radius:2px;background:var(--cor)}
-.chip.alto{--cor:var(--rosa)}.chip.atencao{--cor:var(--amarelo)}.chip.oculto{--cor:var(--linha)}
-.veredito .resumo{margin:14px 0 0;font-size:17px;max-width:70ch}
-.aviso-ia{font-size:14px;color:var(--suave);margin:4px 0 22px;max-width:70ch}
+.veredito{display:grid;gap:12px;padding:20px 22px;border:1px solid var(--borda);border-radius:14px;background:var(--fundo2)}
+.veredito .nivel{font-size:clamp(20px,2.6vw,24px);font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.placar{display:flex;flex-wrap:wrap;gap:8px}
+.veredito .resumo{font-size:16px;color:#344054;max-width:75ch}
+.aviso-ia{font-size:13px;color:var(--fraco);margin:10px 2px 24px;max-width:80ch}
 
-.mesa{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;padding-bottom:56px}
-@media(max-width:880px){.mesa{grid-template-columns:minmax(0,1fr)}}
-.folha{background:var(--folha);border-radius:4px;box-shadow:0 1px 0 var(--linha),0 30px 60px -40px light-dark(rgba(26,34,56,.45),rgba(0,0,0,.7));padding:clamp(20px,4vw,48px)}
-.folha .texto,.folha textarea{font:17px/1.8 var(--serif);white-space:pre-wrap;overflow-wrap:anywhere}
-.folha textarea{width:100%;min-height:460px;border:1.5px dashed var(--linha);border-radius:4px;padding:16px;background:transparent;resize:vertical}
-.folha textarea:focus{border-color:var(--caneta);outline:none}
+.mesa{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(20px,3vw,36px);align-items:start;padding-bottom:64px}
+@media(max-width:900px){.mesa{grid-template-columns:minmax(0,1fr)}}
+.folha{background:#fff;border:1px solid var(--borda);border-radius:14px;box-shadow:var(--sombra);padding:clamp(18px,3.5vw,40px)}
+.titulo-folha{font-size:15px;font-weight:600;color:var(--fraco);margin:0 0 16px;padding-bottom:14px;border-bottom:1px solid var(--borda)}
+.folha .texto{font:17px/1.85 var(--documento);color:#26303f;white-space:pre-wrap;overflow-wrap:anywhere}
+.folha textarea{width:100%;min-height:440px;font:16px/1.75 var(--documento);border:1px solid #d0d5dd;border-radius:10px;padding:16px;background:#fff;resize:vertical;white-space:pre-wrap}
+.folha textarea:focus{border-color:var(--primaria);outline:none;box-shadow:0 0 0 4px var(--primariaClara)}
 .folha mark{cursor:pointer}
-mark.ativo{outline:2px solid var(--tinta);outline-offset:1px}
-.acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+mark.ativo{outline:2px solid var(--texto);outline-offset:1px}
+.folha .acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+@media(max-width:600px){.folha .acoes .btn{flex:1 1 100%}}
 .robo{margin-top:16px}
-.dica{font-size:14px;color:var(--suave);margin:12px 0 0}
-.contagem{font-size:14px;color:var(--suave);margin:8px 0 0;min-height:21px}
-.contagem.passou{color:var(--rosaTinta);font-weight:600}
-.status{font-size:15px;color:var(--tinta);margin:12px 0 0;min-height:22px}
-.status:empty{margin:0}
-.entrar-aqui{margin-top:14px}
+.dica{font-size:14px;color:var(--fraco);margin-top:10px}
+.contagem{font-size:14px;color:var(--suave);margin-top:8px;min-height:21px}
+.contagem.passou{color:var(--alto);font-weight:600}
+.status{margin-top:14px}
+.status:empty{display:none}
+.precisa{margin-top:16px;display:grid;gap:12px}
+.precisa .linha-botoes{margin-top:0}
 
-.notas{display:grid;gap:14px;align-content:start}
-@media(max-width:880px){.notas{order:-1}}
-.notas h2{font-size:24px;font-weight:500;margin-bottom:2px}
-.nota{background:var(--folha);border-radius:6px;padding:16px 18px;box-shadow:0 1px 0 var(--linha);border-left:5px solid var(--amarelo);scroll-margin-top:16px;cursor:pointer}
-.nota.alto{border-left-color:var(--rosa)}
-.nota.ativo{box-shadow:0 0 0 2px var(--tinta)}
-.nota .tag{font-size:14px;font-weight:650;color:var(--amareloTinta)}
-.nota.alto .tag{color:var(--rosaTinta)}
-.nota h3{font:600 20px/1.25 var(--serif);margin-top:2px}
-.nota .citacao{margin:10px 0 0;font:15px/1.7 var(--serif);color:var(--suave)}
-.nota .citacao mark{color:var(--tinta)}
-.nota p{margin:8px 0 0}
-.nota .pedir{margin-top:12px;padding-top:10px;border-top:1px dashed var(--linha);font-size:15px}
-.nota .pedir strong{display:block;font-size:14px;color:var(--caneta)}
-.titulo-folha{font:500 22px/1.2 var(--serif);margin:0 0 18px;padding-bottom:14px;border-bottom:1px solid var(--linha)}
+.notas{display:grid;gap:12px;align-content:start;position:sticky;top:84px}
+@media(max-width:900px){.notas{order:-1;position:static}}
+.notas h2{font-size:18px;margin-bottom:2px}
+.nota{background:#fff;border:1px solid var(--borda);border-left:4px solid #f5c542;border-radius:12px;padding:16px 18px;scroll-margin-top:90px;cursor:pointer;transition:box-shadow .15s}
+.nota.alto{border-left-color:var(--alto)}
+.nota:hover{box-shadow:var(--sombra)}
+.nota.ativo{box-shadow:0 0 0 2px var(--texto)}
+.nota h3{font-size:17px;margin-top:10px}
+.nota .citacao{margin-top:10px;font:15px/1.7 var(--documento);color:var(--suave)}
+.nota p{margin-top:6px;color:#344054;font-size:15px}
+.nota .pedir{margin-top:12px;padding-top:12px;border-top:1px solid var(--borda)}
+.nota .pedir strong{display:block;font-size:13px;color:var(--primaria);margin-bottom:2px}
 .vazio{color:var(--suave)}
 /* Pontos escondidos da análise grátis: o texto é de mentira; o de verdade nunca chega ao navegador. */
 .escondidos{position:relative}
-.escondidos>div:first-child{display:grid;gap:14px;filter:blur(5px);user-select:none;pointer-events:none}
-.desbloquear{position:absolute;inset:-8px;display:grid;place-content:center;justify-items:start;gap:12px;padding:20px;background:light-dark(rgba(246,247,243,.55),rgba(17,21,31,.55))}
-.desbloquear p{margin:0;font:600 22px/1.2 var(--serif)}
+.escondidos>div:first-child{display:grid;gap:12px;filter:blur(5px);user-select:none;pointer-events:none}
+.desbloquear{position:absolute;inset:-6px;display:grid;place-content:center;justify-items:center;text-align:center;gap:6px;padding:20px;background:rgba(255,255,255,.6);border-radius:14px}
+.desbloquear p{font-size:20px;font-weight:700}
+.desbloquear span{color:var(--suave);font-size:14px;margin-bottom:8px}
 </style>
 </head>
 <body>
+<header id="topo"></header>
 
-<div class="wrap barra">
-  <a class="marca" href="/" aria-label="Lupa de contratos, início">
-    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="var(--amarelo)" stroke="var(--tinta)" stroke-width="2.2"/><path d="M18.5 18.5 25 25" stroke="var(--tinta)" stroke-width="3" stroke-linecap="round"/></svg>
-    Lupa de contratos
-  </a>
-  <div class="conta" id="conta" aria-live="polite"></div>
+<section class="wrap cabeca-app">
+  <div>
+    <h1>Analisar contrato</h1>
+    <p id="intro">Cole o texto e veja, em linguagem simples, o que pode te prejudicar antes de assinar. Abaixo, um exemplo de como fica.</p>
+  </div>
+  <button id="btTopo" class="btn primario grande">Colar meu contrato</button>
+</section>
+
+<div class="wrap">
+  <div class="teste" id="conta" aria-live="polite" hidden></div>
 </div>
-
-<header class="wrap topo">
-  <h1>Analise seu contrato</h1>
-  <p id="intro">Cole o texto e veja, em linguagem simples, o que pode te prejudicar antes de assinar. Abaixo, um exemplo de como fica.</p>
-  <button id="btTopo" class="primario">Colar meu contrato</button>
-</header>
 
 <section class="wrap" aria-live="polite" id="resultado">
   <div class="veredito" id="veredito"></div>
@@ -99,21 +95,17 @@ mark.ativo{outline:2px solid var(--tinta);outline-offset:1px}
     <p class="dica" id="dica" hidden>Se quiser, apague nomes, CPFs e endereços antes de colar. A análise funciona do mesmo jeito, e o texto não fica guardado.</p>
     <div class="robo" id="robo" hidden></div>
     <div class="acoes" id="acoes" hidden>
-      <button id="btAnalisar" class="primario">Analisar contrato</button>
-      <button id="btExemplo">Usar o exemplo</button>
-      <button id="btCancelar">Cancelar</button>
+      <button id="btAnalisar" class="btn primario grande">Analisar contrato</button>
+      <button id="btExemplo" class="btn grande">Usar o exemplo</button>
+      <button id="btCancelar" class="btn texto">Cancelar</button>
     </div>
-    <div class="entrar-aqui" id="entrarAqui" hidden></div>
-    <p class="status" id="status" role="status"></p>
+    <div class="precisa" id="entrarAqui" hidden></div>
+    <div class="status" id="status" role="status"></div>
   </div>
   <aside class="notas" id="notas" aria-label="Pontos encontrados"></aside>
 </main>
 
-<footer class="wrap rodape">
-  <p>A Lupa ajuda a entender o contrato, mas não substitui um advogado. Em contrato de valor alto, consulte um profissional.</p>
-  <p>[RAZÃO SOCIAL], CNPJ [NÚMERO], [ENDEREÇO]. Privacidade: [E-MAIL DE PRIVACIDADE]</p>
-  <nav><a href="/termos.html">Termos de Uso</a><a href="/privacidade.html">Política de Privacidade</a></nav>
-</footer>
+<footer id="rodape"></footer>
 
 <script>
 {
@@ -149,6 +141,8 @@ const ANALISE_EXEMPLO = {
 };
 
 const $ = id => document.getElementById(id);
+// Mensagem embaixo do botão: tipo "info", "erro" ou "ok". Texto vazio esconde.
+function avisar(html, tipo = "info") { const el = $("status"); el.className = html ? `status aviso ${tipo}` : "status"; el.innerHTML = html || ""; }
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let contrato = EXEMPLO, analise = ANALISE_EXEMPLO, config = {}, usuario = null, tokenRobo = "", idRobo = null;
 
@@ -160,9 +154,9 @@ function mostrarVeredito() {
   const n = analise.pontos.length + (analise.ocultos || 0);
   const altos = analise.pontos.filter(p => p.risco === "alto").length, atencao = analise.pontos.length - altos, ocultos = analise.ocultos || 0;
   const chips = [
-    altos && `<span class="chip alto">${altos} ${altos === 1 ? "risco alto" : "riscos altos"}</span>`,
-    atencao && `<span class="chip atencao">${atencao} de atenção</span>`,
-    ocultos && `<span class="chip oculto">${ocultos} na análise completa</span>`
+    altos && `<span class="selo alto">${altos} ${altos === 1 ? "risco alto" : "riscos altos"}</span>`,
+    atencao && `<span class="selo atencao">${atencao} de atenção</span>`,
+    ocultos && `<span class="selo neutro">${ocultos} na análise completa</span>`
   ].filter(Boolean).join("");
   $("veredito").innerHTML = `<p class="nivel">${rotulo}: ${n} ${n === 1 ? "ponto para olhar" : "pontos para olhar"}</p>
     ${chips ? `<div class="placar">${chips}</div>` : ""}<p class="resumo">${esc(analise.resumo)}</p>`;
@@ -198,7 +192,7 @@ function mostrarTexto() {
 
 const cartao = (p, i) => `
     <article class="nota ${p.risco === "alto" ? "alto" : ""}" id="nota${i}" data-i="${i}">
-      <span class="tag">${p.risco === "alto" ? "Risco alto" : "Atenção"}</span>
+      <span class="selo ${p.risco === "alto" ? "alto" : "atencao"}">${p.risco === "alto" ? "Risco alto" : "Atenção"}</span>
       <h3>${esc(p.titulo)}</h3>
       ${p.trecho ? `<p class="citacao">“…<mark class="${p.risco === "alto" ? "alto" : "atencao"}">${esc(p.trecho)}</mark>…”</p>` : ""}
       <p>${esc(p.explicacao)}</p>
@@ -217,7 +211,8 @@ function mostrarNotas() {
       <div aria-hidden="true">${Array.from({ length: Math.min(ocultos, 3) }, () => cartao(FALSO, "x")).join("")}</div>
       <div class="desbloquear">
         <p>Mais ${ocultos} ${ocultos === 1 ? "ponto encontrado" : "pontos encontrados"}</p>
-        <button class="primario" id="btDesbloquear">Ver a análise completa</button>
+        <span>Veja todos com uma análise completa.</span>
+        <button class="btn primario" id="btDesbloquear">Ver planos</button>
       </div>
     </div>`;
   }
@@ -231,7 +226,7 @@ function ativar(i) {
 $("texto").addEventListener("click", e => { const m = e.target.closest("mark"); if (!m) return; ativar(m.dataset.i); $("nota" + m.dataset.i)?.scrollIntoView({ behavior: "smooth", block: "nearest" }); });
 $("texto").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("mark")) e.target.click(); });
 $("notas").addEventListener("click", e => {
-  if (e.target.id === "btDesbloquear") { $("status").textContent = "A compra avulsa de análises chega em breve."; $("status").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  if (e.target.id === "btDesbloquear") { location.href = "/precos/"; return; }
   const n = e.target.closest(".nota"); if (!n || n.dataset.i === "x") return;
   ativar(n.dataset.i); document.querySelector(`mark[data-i="${n.dataset.i}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
 });
@@ -252,7 +247,7 @@ function modoEditar(on) {
   }
 }
 $("btTopo").onclick = () => modoEditar(true);
-$("btCancelar").onclick = () => { modoEditar(false); render(); $("status").textContent = ""; };
+$("btCancelar").onclick = () => { modoEditar(false); render(); avisar(""); };
 $("btExemplo").onclick = () => { $("campo").value = EXEMPLO; contar(); };
 
 // Contador enquanto a pessoa cola: ~4.000 caracteres por página, limite de 100.000.
@@ -275,25 +270,31 @@ async function api(caminho, corpo) {
 
 $("btAnalisar").onclick = async () => {
   const texto = $("campo").value.trim();
-  if (texto.length < 80) { $("status").textContent = "Cole o contrato inteiro, ou pelo menos algumas cláusulas."; return; }
+  if (texto.length < 80) { avisar("Cole o contrato inteiro, ou pelo menos algumas cláusulas.", "erro"); return; }
   if (window.LupaLocal) return analisarLocal(texto);
   if (!usuario) {
-    $("status").textContent = "Entre com sua conta Google para analisar. A primeira análise é grátis.";
-    $("entrarAqui").hidden = false; mostrarBotaoGoogle($("entrarAqui")); return;
+    // Guarda o texto só nesta aba (some ao fechar), para devolver ao campo depois de entrar.
+    sessionStorage.setItem("lupa_rascunho", texto);
+    $("entrarAqui").hidden = false;
+    $("entrarAqui").innerHTML = `<div class="aviso info">Crie uma conta grátis para analisar. A primeira análise sai por nossa conta.</div>
+      <div class="linha-botoes"><a class="btn primario" href="/criar-conta/?voltar=%2Fapp%2F">Criar conta grátis</a><a class="btn" href="/entrar/?voltar=%2Fapp%2F">Já tenho conta</a></div>`;
+    return;
   }
-  if (!usuario.creditos && !usuario.gratisDisponivel) { $("status").textContent = "Você já usou sua análise grátis. A compra avulsa de análises chega em breve."; return; }
-  if (config.turnstileSiteKey && !tokenRobo) { $("status").textContent = "Espere a confirmação de que você não é um robô, logo acima."; return; }
+  if (!usuario.creditos && !usuario.gratisDisponivel) { avisar('Você já usou sua análise grátis. <a href="/precos/">Escolha um plano</a> para continuar.', "erro"); return; }
+  if (!usuario.creditos && !usuario.emailConfirmado) { avisar('Confirme seu e-mail para liberar a análise grátis. O link está na sua caixa de entrada. <a href="/conta/">Reenviar link</a>', "erro"); return; }
+  if (config.turnstileSiteKey && !tokenRobo) { avisar("Espere a confirmação de que você não é um robô, logo acima."); return; }
   $("btAnalisar").disabled = true;
-  $("status").textContent = "Lendo seu contrato em partes, com calma… pode levar até 1 minuto.";
+  avisar("Lendo seu contrato em partes, com calma… pode levar até 1 minuto.");
   try {
     const r = await api("/api/analisar", { texto, turnstile: tokenRobo });
     analise = r; contrato = texto; usuario = r.usuario;
     $("amostra").hidden = true;
     modoEditar(false); render(); mostrarConta();
-    $("status").textContent = r.cobrada ? "" : "Parte da leitura falhou, então o resultado pode estar incompleto. Esta análise não foi cobrada: tente de novo daqui a pouco.";
+    sessionStorage.removeItem("lupa_rascunho");
+    avisar(r.cobrada ? "" : "Parte da leitura falhou, então o resultado pode estar incompleto. Esta análise não foi cobrada: tente de novo daqui a pouco.", "erro");
     $("veredito").scrollIntoView({ behavior: "smooth" });
   } catch (e) {
-    $("status").textContent = e.message;
+    avisar(esc(e.message) + (e.codigo === "sem_creditos" ? ' <a href="/precos/">Ver planos</a>' : e.codigo === "confirmar_email" ? ' <a href="/conta/">Reenviar link</a>' : ""), "erro");
     if (e.status === 401) { usuario = null; mostrarConta(); }
   } finally {
     $("btAnalisar").disabled = false;
@@ -305,68 +306,46 @@ $("btAnalisar").onclick = async () => {
 // sem servidor, sem login e sem créditos. Só existe na versão gerada por scripts/artefato.mjs.
 async function analisarLocal(texto) {
   $("btAnalisar").disabled = true;
-  $("status").textContent = "Lendo seu contrato em partes, com calma… pode levar até 1 minuto.";
+  avisar("Lendo seu contrato em partes, com calma… pode levar até 1 minuto.");
   try {
     const r = await window.LupaLocal.analisar(texto, (prontas, total) => {
-      $("status").textContent = `Lendo seu contrato em partes, com calma… ${prontas} de ${total} leituras prontas.`;
+      avisar(`Lendo seu contrato em partes, com calma… ${prontas} de ${total} leituras prontas.`);
     });
     analise = { ...r, ocultos: 0 }; contrato = texto;
     $("amostra").hidden = true;
     modoEditar(false); render();
-    $("status").textContent = r.falhas ? `${r.falhas} de ${r.leituras} leituras falharam, então o resultado pode estar incompleto.` : "";
+    avisar(r.falhas ? `${r.falhas} de ${r.leituras} leituras falharam, então o resultado pode estar incompleto.` : "", "erro");
     $("veredito").scrollIntoView({ behavior: "smooth" });
   } catch (e) {
-    $("status").textContent = e.code === "rate_limited" ? "Muitos pedidos agora. Tente de novo em alguns minutos." : e.code === "not_granted" ? "Sem permissão para usar o Claude aqui." : "Não deu para analisar agora. Tente de novo.";
+    avisar(e.code === "rate_limited" ? "Muitos pedidos agora. Tente de novo em alguns minutos." : e.code === "not_granted" ? "Sem permissão para usar o Claude aqui." : "Não deu para analisar agora. Tente de novo.", "erro");
   } finally { $("btAnalisar").disabled = false; }
 }
 
 // ====== CONTA ======
+// O cabeçalho (entrar, minha conta) vem de /js/comum.js. Aqui só a faixa de teste, que aparece
+// no computador de teste (modo dev) e na versão do artefato.
 function mostrarConta() {
   const el = $("conta");
-  if (window.LupaLocal) { el.innerHTML = `<span>Modo de teste: a análise usa o seu Claude</span>`; return; }
-  if (!usuario) {
-    el.innerHTML = `<span id="googleTopo"></span>${config.modoDev ? `<button id="btDevEntrar">Entrar (teste)</button>` : ""}`;
-    mostrarBotaoGoogle($("googleTopo"));
-    return;
-  }
+  if (window.LupaLocal) { el.hidden = false; el.innerHTML = `<span>Modo de teste: a análise usa o seu Claude, sem login e sem créditos.</span>`; return; }
+  window.Lupa?.montarTopo(usuario);
+  if (!config.modoDev) { el.hidden = true; return; }
+  el.hidden = false;
+  if (!usuario) { el.innerHTML = `<span>Modo de teste</span><button class="btn" id="btDevEntrar">Entrar sem senha</button>`; return; }
   const saldo = usuario.creditos ? `${usuario.creditos} ${usuario.creditos === 1 ? "análise completa" : "análises completas"}` : usuario.gratisDisponivel ? "1 análise grátis" : "sem análises";
-  el.innerHTML = `<span>${esc(usuario.email)} · <strong>${saldo}</strong></span>
-    ${config.modoDev ? `<button id="btDevCredito">+1 crédito (teste)</button>` : ""}
-    <button id="btSair">Sair</button>`;
+  el.innerHTML = `<span>Modo de teste: ${esc(usuario.email)}, ${saldo}</span><button class="btn" id="btDevCredito">+1 crédito</button><button class="btn" id="btSair">Sair</button>`;
 }
 $("conta").addEventListener("click", async e => {
   try {
-    if (e.target.id === "btSair") { await api("/api/sair", {}); usuario = null; window.google?.accounts.id.disableAutoSelect(); }
+    if (e.target.id === "btSair") { await api("/api/sair", {}); usuario = null; }
     else if (e.target.id === "btDevEntrar") usuario = await api("/api/dev/entrar", {});
     else if (e.target.id === "btDevCredito") usuario = await api("/api/dev/creditos", {});
     else return;
     mostrarConta(); $("entrarAqui").hidden = true;
-  } catch (err) { $("status").textContent = err.message; }
+  } catch (err) { avisar(esc(err.message), "erro"); }
 });
 
 function carregarScript(src) {
   return new Promise((ok, falha) => { const s = document.createElement("script"); s.src = src; s.async = true; s.onload = ok; s.onerror = falha; document.head.appendChild(s); });
-}
-
-let googlePronto = null;
-function prepararGoogle() {
-  if (!config.googleClientId) return Promise.resolve(false);
-  googlePronto ??= carregarScript("https://accounts.google.com/gsi/client").then(() => {
-    google.accounts.id.initialize({
-      client_id: config.googleClientId,
-      callback: async r => {
-        try { usuario = await api("/api/entrar", { credential: r.credential }); mostrarConta(); $("entrarAqui").hidden = true; $("status").textContent = ""; }
-        catch (e) { $("status").textContent = e.message; }
-      }
-    });
-    return true;
-  }).catch(() => false);
-  return googlePronto;
-}
-async function mostrarBotaoGoogle(lugar) {
-  if (!lugar) return;
-  if (!(await prepararGoogle())) { if (!config.modoDev) lugar.textContent = "Login indisponível agora."; return; }
-  google.accounts.id.renderButton(lugar, { text: "signin_with", locale: "pt-BR", shape: "pill" });
 }
 
 // ====== ANTI-ROBÔ (Cloudflare Turnstile) ======
@@ -378,7 +357,7 @@ function prepararRobo() {
       sitekey: config.turnstileSiteKey, language: "pt-br",
       callback: t => { tokenRobo = t; }, "expired-callback": () => { tokenRobo = ""; }
     });
-  }).catch(() => { $("status").textContent = "Não deu para carregar a proteção contra robôs. Recarregue a página."; });
+  }).catch(() => avisar("Não deu para carregar a proteção contra robôs. Recarregue a página.", "erro"));
 }
 
 // ====== INÍCIO ======
@@ -388,6 +367,9 @@ else (async () => {
   try { config = await api("/api/config"); } catch { config = {}; }
   try { usuario = await api("/api/eu"); } catch { usuario = null; }
   mostrarConta();
+  // Voltou do cadastro/login com um contrato colado antes? Devolve o texto ao campo.
+  const rascunho = sessionStorage.getItem("lupa_rascunho");
+  if (rascunho && usuario) { modoEditar(true); $("campo").value = rascunho; contar(); }
 })();
 }
 </script>

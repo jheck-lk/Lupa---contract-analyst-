@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recuperar senha | Lupa de contratos</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/estilo.css">
+<script src="/js/comum.js" defer></script>
+</head>
+<body>
+<header id="topo"></header>
+<main class="pagina-form">
+  <form class="caixa cartao" id="form" novalidate>
+    <div><h1>Esqueci minha senha</h1><p class="sub">Digite o e-mail da sua conta. Vamos mandar um link para você criar uma senha nova.</p></div>
+    <div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" inputmode="email" required></div>
+    <div id="robo"></div>
+    <div id="aviso" role="alert" hidden></div>
+    <button class="btn primario grande cheio" id="bt">Enviar link</button>
+    <p class="rodape-caixa">Lembrou? <a href="/entrar/">Entrar</a></p>
+  </form>
+</main>
+<script>
+addEventListener("DOMContentLoaded", async () => {
+  const { api, robo, aviso, ocupado, esc } = Lupa;
+  const $ = id => document.getElementById(id);
+  const r = await robo($("robo"));
+  $("form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const email = $("email").value.trim();
+    if (!email) return aviso($("aviso"), "erro", "Digite seu e-mail.");
+    if (r.ativo && !r.token()) return aviso($("aviso"), "erro", "Espere a confirmação de que você não é um robô.");
+    try {
+      const d = await ocupado($("bt"), "Enviando…", () => api("/api/esqueci-senha", { email, turnstile: r.token() }));
+      aviso($("aviso"), "ok", "Se existir uma conta com esse e-mail, o link já está a caminho. Ele vale por 1 hora. Olhe também a pasta de spam."
+        + (d.linkDev ? `<br><br>Modo de teste: <a href="${esc(d.linkDev)}">abrir o link</a>` : ""));
+    } catch (err) { aviso($("aviso"), "erro", esc(err.message)); }
+    r.reset();
+  });
+});
+</script>
+<footer id="rodape"></footer>
+</body>
+</html>

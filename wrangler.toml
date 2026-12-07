@@ -27,8 +27,9 @@ crons = ["17 6 * * *"]
 enabled = false
 
 # Configurações que não são segredo. Os segredos (chaves) vão no painel, em "Variables and Secrets":
-#   ANTHROPIC_CHAVE, TURNSTILE_SEGREDO, SESSAO_SEGREDO
+#   ANTHROPIC_CHAVE e/ou GEMINI_CHAVE (só de plano pago), TURNSTILE_SEGREDO, SESSAO_SEGREDO
 [vars]
-IA_PROVEDOR = "claude"           # API comercial do Claude (não treina com os contratos)
+IA_PROVEDOR = "claude"           # "claude" ou "gemini" (Gemini só com faturamento ativado)
+IA_RESERVA = ""                  # opcional: o outro motor, usado se o principal falhar
 GOOGLE_CLIENT_ID = ""            # ID do cliente OAuth do Google (login)
 TURNSTILE_SITE_KEY = ""          # chave pública do Turnstile (anti-robô)

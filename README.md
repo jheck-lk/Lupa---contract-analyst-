@@ -20,7 +20,7 @@ Dá para fazer tudo pelo navegador do celular.
 4. **Conecte o GitHub**: *Workers & Pages* → *Create* → *Import a repository* → escolha este repositório. Em *Deploy command* coloque `npm run deploy`. Salve e espere publicar.
 5. **Crie os segredos**: no Worker `lupa` → *Settings* → *Variables and Secrets* → *Add* → tipo **Secret**:
    - `SESSAO_SEGREDO`: um texto comprido e aleatório (uns 40 caracteres).
-   - `ANTHROPIC_CHAVE`: a chave da API do Claude (paga por uso; pelos termos comerciais, não treina com os contratos). O Gemini grátis foi retirado porque usa os dados enviados.
+   - `ANTHROPIC_CHAVE` (API do Claude) e/ou `GEMINI_CHAVE` (API do Gemini **com faturamento ativado**: no plano grátis o Google usa os dados enviados). Escolha o principal em `IA_PROVEDOR` no `wrangler.toml` e, se quiser, o outro em `IA_RESERVA`, usado quando o principal falhar.
 6. **Login com Google**: em console.cloud.google.com → *APIs e serviços* → *Credenciais* → *Criar ID do cliente OAuth* → tipo *Aplicativo da Web* → em *Origens JavaScript autorizadas* coloque o endereço do seu Worker (ex.: `https://lupa.SEU-USUARIO.workers.dev`). Copie o **ID do cliente** para `GOOGLE_CLIENT_ID` no `wrangler.toml`.
 7. **Anti-robô (Turnstile)**: no painel da Cloudflare → *Turnstile* → *Add widget* → coloque o mesmo endereço. Copie a **Site Key** para `TURNSTILE_SITE_KEY` no `wrangler.toml` e crie o segredo `TURNSTILE_SEGREDO` com a **Secret Key**.
 

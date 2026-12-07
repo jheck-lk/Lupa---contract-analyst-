@@ -38,6 +38,8 @@ mark.ativo{outline:2px solid var(--tinta);outline-offset:1px}
 .acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .robo{margin-top:16px}
 .dica{font-size:14px;color:var(--suave);margin:12px 0 0}
+.contagem{font-size:14px;color:var(--suave);margin:8px 0 0;min-height:21px}
+.contagem.passou{color:var(--rosaTinta);font-weight:600}
 .status{font-size:15px;color:var(--tinta);margin:12px 0 0;min-height:22px}
 .status:empty{margin:0}
 .entrar-aqui{margin-top:14px}
@@ -86,6 +88,7 @@ mark.ativo{outline:2px solid var(--tinta);outline-offset:1px}
   <div class="folha">
     <div class="texto" id="texto"></div>
     <textarea id="campo" hidden aria-label="Texto do contrato" placeholder="Cole aqui o texto do contrato"></textarea>
+    <p class="contagem" id="contagem" hidden aria-live="polite"></p>
     <p class="dica" id="dica" hidden>Se quiser, apague nomes, CPFs e endereços antes de colar. A análise funciona do mesmo jeito, e o texto não fica guardado.</p>
     <div class="robo" id="robo" hidden></div>
     <div class="acoes" id="acoes" hidden>
@@ -225,17 +228,28 @@ function render() {
 
 // ====== EDITAR / ANALISAR ======
 function modoEditar(on) {
-  $("texto").hidden = on; $("campo").hidden = !on; $("dica").hidden = !on;
+  $("texto").hidden = on; $("campo").hidden = !on; $("dica").hidden = !on; $("contagem").hidden = !on;
   $("acoes").hidden = !on; $("btTopo").hidden = on; $("robo").hidden = !on || !config.turnstileSiteKey;
   $("resultado").hidden = on; $("notas").hidden = on; $("entrarAqui").hidden = true;
   if (on) {
-    $("campo").value = ""; $("campo").scrollIntoView({ behavior: "smooth", block: "start" }); $("campo").focus({ preventScroll: true });
+    $("campo").value = ""; contar(); $("campo").scrollIntoView({ behavior: "smooth", block: "start" }); $("campo").focus({ preventScroll: true });
     prepararRobo();
   }
 }
 $("btTopo").onclick = () => modoEditar(true);
 $("btCancelar").onclick = () => { modoEditar(false); render(); $("status").textContent = ""; };
-$("btExemplo").onclick = () => { $("campo").value = EXEMPLO; };
+$("btExemplo").onclick = () => { $("campo").value = EXEMPLO; contar(); };
+
+// Contador enquanto a pessoa cola: ~4.000 caracteres por página, limite de 100.000.
+const LIMITE = 100000;
+function contar() {
+  const n = $("campo").value.trim().length, el = $("contagem");
+  const paginas = Math.max(1, Math.round(n / 4000));
+  el.classList.toggle("passou", n > LIMITE);
+  el.textContent = !n ? "" : n > LIMITE ? `O contrato tem umas ${paginas} páginas e passou do limite de 25. Analise uma parte de cada vez.`
+    : `Mais ou menos ${paginas} ${paginas === 1 ? "página" : "páginas"}. A Lupa vai ler em ${paginas} ${paginas === 1 ? "parte" : "partes"}.`;
+}
+$("campo").addEventListener("input", contar);
 
 async function api(caminho, corpo) {
   const r = await fetch(caminho, corpo === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });

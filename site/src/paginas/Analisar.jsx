@@ -5,29 +5,7 @@ import { Aviso, useTitulo } from "../ui.jsx";
 import { api, plural } from "../lib.js";
 import { EXEMPLO, ANALISE_EXEMPLO } from "./exemplo.js";
 import { textoDoPdf, textoDasFotos } from "../extrair.js";
-
-// O que aparece enquanto a IA lê (troca a cada poucos segundos, só para mostrar que está andando).
-const ETAPAS = ["Separando as cláusulas", "Procurando multas e prazos de aviso", "Conferindo reajuste, foro e renovação", "Vendo o que pode te prejudicar", "Escrevendo o que pedir para mudar"];
-
-function Lendo() {
-  const [t, setT] = useState(0);
-  const ref = useRef(null);
-  useEffect(() => {
-    ref.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    const id = setInterval(() => setT(x => x + 1), 1000);
-    return () => clearInterval(id);
-  }, []);
-  const porcento = Math.round(92 * (1 - Math.exp(-t / 22))); // anda rápido no começo e nunca chega a 100 sozinha
-  return (
-    <div className="lendo" ref={ref} role="status" aria-live="polite">
-      <div className="lendo-folha" aria-hidden="true"><span /><span /><span /><span /><span /><span /><i /></div>
-      <h2>Lendo seu contrato</h2>
-      <p className="etapa">{ETAPAS[Math.floor(t / 5) % ETAPAS.length]}…</p>
-      <div className="barra-lendo" aria-hidden="true"><i style={{ width: porcento + "%" }} /></div>
-      <p className="fraco">Leva de 20 segundos a 1 minuto. Não feche esta página.</p>
-    </div>
-  );
-}
+import { Logo } from "../icones.jsx";
 
 const NIVEL = { alto: "Risco alto", medio: "Atenção", baixo: "Risco baixo" };
 const LIMITE = 100000;
@@ -77,6 +55,31 @@ function Nota({ p, i, ativo, aoEscolher }) {
 }
 // Texto de mentira para os cartões borrados (os pontos de verdade ficam no servidor).
 const FALSO = { risco: "atencao", titulo: "Ponto escondido nesta análise", explicacao: "Este ponto aparece na análise completa, com a explicação em linguagem simples.", pedir: "O que pedir para mudar." };
+
+// Enquanto a IA lê: uma prévia do resultado (como o YouTube faz ao carregar), com o contrato
+// passando de leve ao fundo e a lupa flutuando por cima.
+function Carregando({ texto }) {
+  const ref = useRef(null);
+  useEffect(() => { ref.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, []);
+  const osso = c => <i className={"osso " + (c || "")} />;
+  return (
+    <div className="carregando" ref={ref} aria-busy="true">
+      <p className="so-leitor" role="status">Lendo seu contrato. Pode levar até 1 minuto.</p>
+      <section className="wrap" aria-hidden="true">
+        <div className="veredito esq">{osso("titulo-osso")}<div className="placar">{osso("selo-osso")}{osso("selo-osso")}</div>{osso()}{osso("curto")}</div>
+      </section>
+      <div className="wrap mesa" aria-hidden="true">
+        <div className="folha folha-lendo">
+          <div className="rolo"><div>{texto}</div><div>{texto}</div></div>
+          <div className="lupa-voando"><Logo tamanho={72} /></div>
+        </div>
+        <aside className="notas esq-notas">
+          {[0, 1, 2].map(k => <div key={k} className="nota esq">{osso("selo-osso")}{osso("medio")}{osso()}{osso("curto")}</div>)}
+        </aside>
+      </div>
+    </div>
+  );
+}
 
 export default function Analisar() {
   useTitulo("Analisar contrato");
@@ -208,6 +211,7 @@ export default function Analisar() {
         </div></div>
       )}
 
+      {lendo && !local ? <Carregando texto={campo.trim()} /> : <>
       {!editando && (
         <section className="wrap" aria-live="polite" id="resultado">
           <div className={"veredito " + (analise.nivel || "medio")} id="veredito" ref={vereditoRef}>
@@ -225,7 +229,7 @@ export default function Analisar() {
 
       <div className="wrap mesa">
         <div className="folha">
-          {lendo && !local ? <Lendo /> : !editando ? (
+          {!editando ? (
             <>
               <h2 className="titulo-folha">O contrato, grifado</h2>
               <div className="texto" id="texto">
@@ -292,6 +296,7 @@ export default function Analisar() {
           </aside>
         )}
       </div>
+      </>}
     </main>
   );
 }

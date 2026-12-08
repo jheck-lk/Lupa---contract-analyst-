@@ -4,6 +4,30 @@ import { useSessao } from "../sessao.jsx";
 import { Aviso, useTitulo } from "../ui.jsx";
 import { api, plural } from "../lib.js";
 import { EXEMPLO, ANALISE_EXEMPLO } from "./exemplo.js";
+import { textoDoPdf, textoDasFotos } from "../extrair.js";
+
+// O que aparece enquanto a IA lê (troca a cada poucos segundos, só para mostrar que está andando).
+const ETAPAS = ["Separando as cláusulas", "Procurando multas e prazos de aviso", "Conferindo reajuste, foro e renovação", "Vendo o que pode te prejudicar", "Escrevendo o que pedir para mudar"];
+
+function Lendo() {
+  const [t, setT] = useState(0);
+  const ref = useRef(null);
+  useEffect(() => {
+    ref.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const id = setInterval(() => setT(x => x + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const porcento = Math.round(92 * (1 - Math.exp(-t / 22))); // anda rápido no começo e nunca chega a 100 sozinha
+  return (
+    <div className="lendo" ref={ref} role="status" aria-live="polite">
+      <div className="lendo-folha" aria-hidden="true"><span /><span /><span /><span /><span /><span /><i /></div>
+      <h2>Lendo seu contrato</h2>
+      <p className="etapa">{ETAPAS[Math.floor(t / 5) % ETAPAS.length]}…</p>
+      <div className="barra-lendo" aria-hidden="true"><i style={{ width: porcento + "%" }} /></div>
+      <p className="fraco">Leva de 20 segundos a 1 minuto. Não feche esta página.</p>
+    </div>
+  );
+}
 
 const NIVEL = { alto: "Risco alto", medio: "Atenção", baixo: "Risco baixo" };
 const LIMITE = 100000;
@@ -66,7 +90,8 @@ export default function Analisar() {
   const [pedirConta, setPedirConta] = useState(false);
   const [lendo, setLendo] = useState(false);
   const [ativo, setAtivo] = useState(null);
-  const campoRef = useRef(null), vereditoRef = useRef(null);
+  const [extraindo, setExtraindo] = useState(null); // { msg, porcento } enquanto lê foto ou PDF
+  const campoRef = useRef(null), vereditoRef = useRef(null), fotoRef = useRef(null), pdfRef = useRef(null);
   const exemplo = analise === ANALISE_EXEMPLO;
 
   // Voltou do cadastro/login com um contrato colado antes? Devolve o texto ao campo.
@@ -77,8 +102,36 @@ export default function Analisar() {
   }, [usuario]);
 
   useEffect(() => {
-    if (editando) { campoRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); campoRef.current?.focus({ preventScroll: true }); }
+    if (!editando) return;
+    // Rola até o começo da área (com os botões de foto e PDF). No celular não foca o campo,
+    // senão o teclado abre e esconde as outras opções.
+    document.querySelector(".mesa")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (matchMedia("(pointer:fine)").matches) campoRef.current?.focus({ preventScroll: true });
   }, [editando]);
+
+  // Foto ou PDF: o texto vai para o campo, para a pessoa conferir antes de analisar.
+  async function extrair(tipoArquivo, arquivos) {
+    if (!arquivos?.length) return;
+    setStatus(null);
+    try {
+      let texto;
+      if (tipoArquivo === "pdf") {
+        setExtraindo({ msg: "Abrindo o PDF…", porcento: 5 });
+        texto = await textoDoPdf(arquivos[0], (i, total) => setExtraindo({ msg: `Lendo a página ${i} de ${total}…`, porcento: Math.round(100 * i / total) }));
+        if (texto.length < 80) return setStatus({ tipo: "erro", msg: "Esse PDF parece ser uma imagem escaneada, sem texto para copiar. Use Foto do contrato: tire um print ou uma foto de cada página." });
+      } else {
+        setExtraindo({ msg: "Preparando a leitura da foto…", porcento: 3 });
+        texto = await textoDasFotos([...arquivos], (i, total, p) => setExtraindo({ msg: `Lendo a foto ${i} de ${total}…`, porcento: Math.round(100 * (i - 1 + p) / total) }));
+        if (texto.length < 80) return setStatus({ tipo: "erro", msg: "Não deu para ler o texto da foto. Tente com mais luz, o papel reto e a página inteira aparecendo." });
+      }
+      setCampo(c => (c.trim() ? c.trim() + "\n\n" : "") + texto);
+      setStatus({ tipo: "ok", msg: tipoArquivo === "pdf" ? "Pronto. Confira o texto abaixo e toque em Analisar contrato."
+        : "Pronto. Confira o texto abaixo: a leitura da foto pode trocar algumas letras. Depois, toque em Analisar contrato." });
+    } catch (e) {
+      console.error("extrair", e);
+      setStatus({ tipo: "erro", msg: tipoArquivo === "pdf" ? "Não deu para abrir esse PDF. Ele pode estar protegido por senha." : "Não deu para ler a foto agora. Tente de novo." });
+    } finally { setExtraindo(null); if (fotoRef.current) fotoRef.current.value = ""; if (pdfRef.current) pdfRef.current.value = ""; }
+  }
 
   function comecar() { setCampo(""); setStatus(null); setPedirConta(false); setEditando(true); }
   function mostrar(r, texto) {
@@ -102,7 +155,7 @@ export default function Analisar() {
     if (!usuario) { sessionStorage.setItem("lupa_rascunho", texto); setPedirConta(true); return; }
     if (!usuario.creditos && !usuario.gratisDisponivel) return setStatus({ tipo: "erro", msg: <>Você já usou sua análise grátis. <Link to="/precos/">Escolha um plano</Link> para continuar.</> });
     if (!usuario.creditos && !usuario.emailConfirmado) return setStatus({ tipo: "erro", msg: <>Confirme seu e-mail para liberar a análise grátis. O link está na sua caixa de entrada. <Link to="/conta/">Reenviar link</Link></> });
-    setLendo(true); setStatus({ tipo: "info", msg: "Lendo seu contrato em partes, com calma… pode levar até 1 minuto." });
+    setLendo(true); setStatus(null);
     try {
       const r = await api("/api/analisar", { texto });
       setUsuario(r.usuario);
@@ -144,7 +197,7 @@ export default function Analisar() {
           <p>{exemplo ? "Cole o texto e veja o que pode te prejudicar antes de assinar. Abaixo, um exemplo com um contrato inventado: toque num trecho grifado para ver a explicação."
             : "Este é o resultado do seu contrato. Toque num trecho grifado para ver a explicação."}</p>
         </div>
-        {!editando && <button id="btTopo" className="btn destaque grande" onClick={comecar}>{exemplo ? "Colar meu contrato" : "Analisar outro contrato"}</button>}
+        {!editando && <button id="btTopo" className="btn destaque grande" onClick={comecar}>{exemplo ? "Analisar meu contrato" : "Analisar outro contrato"}</button>}
       </section>
 
       {(local || config.modoDev) && (
@@ -172,7 +225,7 @@ export default function Analisar() {
 
       <div className="wrap mesa">
         <div className="folha">
-          {!editando ? (
+          {lendo && !local ? <Lendo /> : !editando ? (
             <>
               <h2 className="titulo-folha">O contrato, grifado</h2>
               <div className="texto" id="texto">
@@ -184,12 +237,23 @@ export default function Analisar() {
             </>
           ) : (
             <>
-              <label className="titulo-folha" htmlFor="campo">Cole o texto do contrato</label>
+              <h2 className="titulo-folha">Seu contrato</h2>
+              {!local && <>
+                <div className="entradas">
+                  <button className="btn contorno grande" id="btFoto" onClick={() => fotoRef.current.click()} disabled={!!extraindo}>Foto do contrato</button>
+                  <button className="btn contorno grande" id="btPdf" onClick={() => pdfRef.current.click()} disabled={!!extraindo}>Arquivo PDF</button>
+                  <input ref={fotoRef} type="file" accept="image/*" multiple hidden onChange={e => extrair("foto", e.target.files)} />
+                  <input ref={pdfRef} type="file" accept="application/pdf,.pdf" hidden onChange={e => extrair("pdf", e.target.files)} />
+                </div>
+                <p className="dica">Contrato em papel? Tire uma foto de cada página (pode escolher várias). A foto é lida no seu celular e não é enviada para lugar nenhum.</p>
+                {extraindo && <div className="extraindo" role="status"><span>{extraindo.msg}</span><div className="barra-lendo"><i style={{ width: extraindo.porcento + "%" }} /></div></div>}
+              </>}
+              <label className="rotulo-campo" htmlFor="campo">{local ? "Cole o texto do contrato" : "Ou cole o texto"}</label>
               <textarea id="campo" ref={campoRef} value={campo} onChange={e => setCampo(e.target.value)} placeholder="Cole aqui o texto do contrato" />
               <p className={"contagem" + (n > LIMITE ? " passou" : "")} aria-live="polite">{contagem}</p>
               <p className="dica">Se quiser, apague nomes, CPFs e endereços antes de colar. A análise funciona do mesmo jeito, e o texto não fica guardado.</p>
               <div className="acoes">
-                <button id="btAnalisar" className="btn destaque grande" onClick={analisar} disabled={lendo}>{lendo ? "Lendo…" : "Analisar contrato"}</button>
+                <button id="btAnalisar" className="btn destaque grande" onClick={analisar} disabled={lendo || !!extraindo}>{lendo ? "Lendo…" : "Analisar contrato"}</button>
                 <button id="btExemplo" className="btn contorno grande" onClick={() => setCampo(EXEMPLO)}>Usar o exemplo</button>
                 <button id="btCancelar" className="btn texto" onClick={() => { setEditando(false); setStatus(null); }}>Cancelar</button>
               </div>

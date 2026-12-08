@@ -61,7 +61,7 @@ button,input,textarea{font:inherit;color:inherit}
 .icone .luz{fill:var(--luz);stroke:none}
 
 /* ---------- cabeçalho ---------- */
-.topo{position:sticky;top:0;z-index:20;background:rgba(13,15,20,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--linha)}
+.topo{position:sticky;top:0;z-index:20;background:var(--tinta);border-bottom:1px solid var(--linha)}
 .topo .wrap{display:flex;align-items:center;gap:28px;min-height:64px}
 .logo{display:inline-flex;align-items:center;gap:9px;color:var(--texto);text-decoration:none;font:600 21px/1 var(--titulo);letter-spacing:-.01em}
 .logo small{display:block;font:500 12.5px/1 var(--letra);letter-spacing:0;color:var(--fraco);margin-top:3px}
@@ -362,3 +362,29 @@ main>.secao:last-child{padding-bottom:clamp(64px,9vw,112px)}
 .texto-longo .chamada-guia h2{margin-top:0}
 .chamada-guia .btn{margin-top:6px}
 .texto-longo .aviso-guia{margin-top:24px;font-size:14px;color:var(--fraco)}
+
+/* ---------- entrada por foto/PDF e tela de leitura ---------- */
+.entradas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rotulo-campo{font-weight:600;font-size:15px;color:var(--suave);margin-top:4px}
+.extraindo{display:grid;gap:8px;padding:14px;border:1px solid var(--linha2);border-radius:var(--raio);background:var(--placa);font-size:15px}
+.barra-lendo{height:6px;border-radius:99px;background:var(--linha);overflow:hidden}
+.barra-lendo i{display:block;height:100%;background:var(--luz);border-radius:99px;transition:width .8s ease}
+.lendo{display:grid;justify-items:center;text-align:center;gap:12px;padding:28px 8px 20px}
+.lendo h2{font-size:26px}
+.lendo .etapa{color:var(--texto);font-size:17px;min-height:1.6em}
+.lendo .barra-lendo{width:min(320px,100%)}
+.lendo .fraco{font-size:14.5px}
+.lendo-folha{position:relative;width:150px;padding:18px 16px;display:grid;gap:9px;border:1px solid var(--linha2);border-radius:8px;background:var(--campo);overflow:hidden;margin-bottom:6px}
+.lendo-folha span{height:6px;border-radius:3px;background:rgba(255,255,255,.13)}
+.lendo-folha span:nth-child(2n){width:78%}
+.lendo-folha span:nth-child(3){width:90%}
+.lendo-folha i{position:absolute;left:-30%;right:-30%;height:34px;top:-34px;background:radial-gradient(ellipse at center,rgba(242,193,78,.55),rgba(242,193,78,0) 70%);animation:varrer 2.2s ease-in-out infinite alternate}
+@keyframes varrer{to{top:calc(100% + 0px)}}
+@media(max-width:600px){
+  .cabeca-app{padding-block:22px 16px}
+  .cabeca-app h1{font-size:30px}
+  .mesa .folha{padding:16px 14px;gap:12px}
+  .folha textarea{min-height:260px;font:16px/1.6 var(--letra);padding:12px}
+  .folha .texto{font-size:16px;line-height:1.75}
+  .entradas .btn{padding-inline:10px}
+}

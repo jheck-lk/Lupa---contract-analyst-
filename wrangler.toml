@@ -37,7 +37,8 @@ enabled = false
 [vars]
 IA_PROVEDOR = "compativel"       # "claude", "gemini" (só com faturamento) ou "compativel" (formato OpenAI)
 IA_URL = "https://api.groq.com/openai/v1"  # só no "compativel": endereço base da API, ex.: "https://api.exemplo.com/v1"
-IA_MODELO = "llama-3.3-70b-versatile"     # só no "compativel": nome do modelo, como aparece no painel do serviço
+IA_MODELO = "openai/gpt-oss-120b"     # só no "compativel": nome do modelo, como aparece no painel do serviço
+IA_ESFORCO = "medium"            # só para modelos que pensam antes (gpt-oss): low, medium ou high
 IA_SIMULTANEAS = "2"             # pedidos à IA ao mesmo tempo (plano grátis do Groq: 2)
 CLAUDE_MODELO = "claude-haiku-5-5"  # quando usar a API oficial da Anthropic
 ANTHROPIC_URL = ""               # vazio = API oficial da Anthropic; ou o endereço do intermediário no mesmo formato

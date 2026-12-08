@@ -84,7 +84,11 @@ async function perguntarCompativel(env, prompt) {
     const r = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.IA_CHAVE },
-      body: JSON.stringify({ model: env.IA_MODELO, max_tokens: 4000, messages: [{ role: "user", content: prompt }] })
+      body: JSON.stringify({
+        model: env.IA_MODELO, max_tokens: 8000, messages: [{ role: "user", content: prompt }],
+        // Modelos que "pensam" antes de responder (como o gpt-oss): IA_ESFORCO = "low", "medium" ou "high".
+        ...(env.IA_ESFORCO ? { reasoning_effort: env.IA_ESFORCO } : {})
+      })
     });
     if (r.ok) { const d = await r.json(); return lerJSON(d.choices?.[0]?.message?.content || ""); }
     if ((r.status === 429 || r.status === 502 || r.status === 503) && tentativa < 3) {

@@ -61,6 +61,7 @@ Dá para fazer tudo pelo navegador do celular. As chaves secretas vão **só** n
 4. **Segredos:** no Worker `lupa` → *Settings* → *Variables and Secrets* → *Add* → tipo **Secret**:
    - `SESSAO_SEGREDO`: texto aleatório com uns 40 caracteres.
    - `ANTHROPIC_CHAVE` e/ou `GEMINI_CHAVE`. O Gemini só **com faturamento ativado**: no plano grátis o Google usa os dados enviados. Escolha o principal em `IA_PROVEDOR` e, se quiser, o reserva em `IA_RESERVA`.
+   - Ou um serviço no formato da OpenAI (por exemplo, um intermediário que cobra em real): `IA_PROVEDOR = "compativel"`, `IA_URL` e `IA_MODELO` no `wrangler.toml` e a chave no segredo `IA_CHAVE`. Confirme antes que o serviço não guarda os contratos.
 5. **Login com Google:** console.cloud.google.com → *APIs e serviços* → *Credenciais* → *ID do cliente OAuth* → *Aplicativo da Web*. Em *Origens JavaScript autorizadas*, o endereço do site. Copie o ID para `GOOGLE_CLIENT_ID` no `wrangler.toml`.
 6. **Anti-robô:** painel da Cloudflare → *Turnstile* → *Add widget* com o endereço do site. **Site Key** em `TURNSTILE_SITE_KEY` no `wrangler.toml`; **Secret Key** no segredo `TURNSTILE_SEGREDO`.
 7. **E-mails:** conta em resend.com (grátis até 3.000 por mês), domínio verificado e API Key no segredo `RESEND_CHAVE`. Preencha `EMAIL_REMETENTE` no `wrangler.toml`. Sem isso, só quem entra com Google consegue usar a análise grátis.

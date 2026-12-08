@@ -5,6 +5,10 @@
 //  - "gemini": API do Gemini COM FATURAMENTO ATIVADO (plano pago). No plano grátis o Google
 //    usa o que é enviado para melhorar os produtos; por isso a chave tem que ser de um
 //    projeto com faturamento ligado.
+//  - "compativel": qualquer serviço no formato da OpenAI (/chat/completions), como
+//    intermediários que cobram em real. Configure IA_URL (endereço base, terminando em /v1)
+//    e IA_MODELO nas variáveis e a chave no segredo IA_CHAVE. Antes de usar, confirme que o
+//    serviço não guarda nem usa os contratos.
 // IA_PROVEDOR escolhe o principal; IA_RESERVA (opcional) é usado se o principal falhar.
 import { lerJSON } from "./analise.js";
 
@@ -25,7 +29,7 @@ export function criarIA(env) {
     if (env.MODO_DEV !== "1") throw new Error("A IA falsa só funciona em modo de desenvolvimento.");
     return { perguntar: iaFalsa, simultaneas: 4 };
   }
-  const motores = { claude: p => perguntarClaude(env, p), gemini: p => perguntarGemini(env, p) };
+  const motores = { claude: p => perguntarClaude(env, p), gemini: p => perguntarGemini(env, p), compativel: p => perguntarCompativel(env, p) };
   const principal = motores[provedor];
   if (!principal) throw new Error(`IA_PROVEDOR desconhecido: ${provedor}`);
   const reserva = env.IA_RESERVA && env.IA_RESERVA !== provedor ? motores[env.IA_RESERVA] : null;
@@ -61,6 +65,23 @@ async function perguntarClaude(env, prompt) {
     });
     if (r.ok) { const d = await r.json(); return lerJSON(d.content?.find(c => c.type === "text")?.text || ""); }
     if ((r.status === 429 || r.status === 529 || r.status === 503) && tentativa < 2) { await espera(5000 * 2 ** tentativa); continue; }
+    if (r.status === 429) throw erroCom("rate_limited", "Muitos pedidos agora.");
+    throw new Error("A IA recusou o pedido (erro " + r.status + ").");
+  }
+}
+
+async function perguntarCompativel(env, prompt) {
+  if (!env.IA_CHAVE) throw new Error("Falta o segredo IA_CHAVE no Worker.");
+  if (!env.IA_URL || !env.IA_MODELO) throw new Error("Faltam IA_URL e IA_MODELO no wrangler.toml.");
+  const url = env.IA_URL.replace(/\/+$/, "") + "/chat/completions";
+  for (let tentativa = 0; ; tentativa++) {
+    const r = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.IA_CHAVE },
+      body: JSON.stringify({ model: env.IA_MODELO, max_tokens: 4000, messages: [{ role: "user", content: prompt }] })
+    });
+    if (r.ok) { const d = await r.json(); return lerJSON(d.choices?.[0]?.message?.content || ""); }
+    if ((r.status === 429 || r.status === 502 || r.status === 503) && tentativa < 2) { await espera(5000 * 2 ** tentativa); continue; }
     if (r.status === 429) throw erroCom("rate_limited", "Muitos pedidos agora.");
     throw new Error("A IA recusou o pedido (erro " + r.status + ").");
   }

@@ -29,13 +29,15 @@ enabled = false
 
 # Configurações que não são segredo. Os segredos (chaves) vão no painel, em "Variables and Secrets":
 #   SESSAO_SEGREDO     texto aleatório longo (assina o login)
-#   ANTHROPIC_CHAVE e/ou GEMINI_CHAVE (Gemini só de plano pago)
+#   ANTHROPIC_CHAVE, GEMINI_CHAVE (Gemini só de plano pago) ou IA_CHAVE (provedor "compativel")
 #   TURNSTILE_SEGREDO  anti-robô
 #   RESEND_CHAVE       envio de e-mails (confirmar e-mail, nova senha)
 #   MP_ACESSO          Access Token do Mercado Pago (comece com o de TESTE)
 #   MP_WEBHOOK_SEGREDO assinatura secreta das notificações do Mercado Pago (opcional, recomendado)
 [vars]
-IA_PROVEDOR = "claude"           # "claude" ou "gemini" (Gemini só com faturamento ativado)
+IA_PROVEDOR = "claude"           # "claude", "gemini" (só com faturamento) ou "compativel" (formato OpenAI)
+IA_URL = ""                      # só no "compativel": endereço base da API, ex.: "https://api.exemplo.com/v1"
+IA_MODELO = ""                   # só no "compativel": nome do modelo, como aparece no painel do serviço
 IA_RESERVA = ""                  # opcional: o outro motor, usado se o principal falhar
 GOOGLE_CLIENT_ID = ""            # ID do cliente OAuth do Google (login)
 TURNSTILE_SITE_KEY = ""          # chave pública do Turnstile (anti-robô)

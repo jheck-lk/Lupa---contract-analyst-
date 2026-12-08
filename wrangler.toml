@@ -38,7 +38,9 @@ enabled = false
 IA_PROVEDOR = "claude"           # "claude", "gemini" (só com faturamento) ou "compativel" (formato OpenAI)
 IA_URL = ""                      # só no "compativel": endereço base da API, ex.: "https://api.exemplo.com/v1"
 IA_MODELO = ""                   # só no "compativel": nome do modelo, como aparece no painel do serviço
+CLAUDE_MODELO = "claude-sonnet-5-5"  # o modelo disponível no intermediário (Infinity Model)
+ANTHROPIC_URL = ""               # vazio = API oficial da Anthropic; ou o endereço do intermediário no mesmo formato
 IA_RESERVA = ""                  # opcional: o outro motor, usado se o principal falhar
 GOOGLE_CLIENT_ID = ""            # ID do cliente OAuth do Google (login)
-TURNSTILE_SITE_KEY = ""          # chave pública do Turnstile (anti-robô)
+TURNSTILE_SITE_KEY = "0x4AAAAAAGmnQVM-xgU9Tp08"          # chave pública do Turnstile (anti-robô)
 EMAIL_REMETENTE = ""             # ex.: "Lupa de contratos <nao-responda@seudominio.com.br>" (domínio verificado no Resend)

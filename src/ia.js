@@ -18,6 +18,7 @@ function erroCom(codigo, msg) { const e = new Error(msg); e.code = codigo; retur
 // Modelo pequeno por padrão (a leitura por partes foi feita para ele).
 const PADROES = {
   CLAUDE_MODELO: "claude-haiku-5-5",
+  ANTHROPIC_URL: "https://api.anthropic.com", // ou o endereço de um intermediário no mesmo formato
   GEMINI_MODELO: "gemini-2.5-flash-lite",
   GEMINI_MODELO_RESERVA: "gemini-2.5-flash" // usado se o Google tirar o modelo acima do ar
 };
@@ -58,9 +59,13 @@ async function perguntarGemini(env, prompt) {
 async function perguntarClaude(env, prompt) {
   if (!env.ANTHROPIC_CHAVE) throw new Error("Falta o segredo ANTHROPIC_CHAVE no Worker.");
   for (let tentativa = 0; ; tentativa++) {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
+    const base = cfg(env, "ANTHROPIC_URL").replace(/\/+$/, "").replace(/\/v1$/, "");
+    const cabecalhos = { "Content-Type": "application/json", "x-api-key": env.ANTHROPIC_CHAVE, "anthropic-version": "2023-06-01" };
+    // Intermediários às vezes leem a chave no formato "Bearer"; a API oficial não precisa disso.
+    if (base !== PADROES.ANTHROPIC_URL) cabecalhos.Authorization = "Bearer " + env.ANTHROPIC_CHAVE;
+    const r = await fetch(base + "/v1/messages", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "x-api-key": env.ANTHROPIC_CHAVE, "anthropic-version": "2023-06-01" },
+      headers: cabecalhos,
       body: JSON.stringify({ model: cfg(env, "CLAUDE_MODELO"), max_tokens: 4000, messages: [{ role: "user", content: prompt }] })
     });
     if (r.ok) { const d = await r.json(); return lerJSON(d.content?.find(c => c.type === "text")?.text || ""); }

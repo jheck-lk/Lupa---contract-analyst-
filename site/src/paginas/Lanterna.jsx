@@ -119,27 +119,27 @@ export default function Lanterna() {
   return (
     <div className="lanterna">
       <div className="folha-escura">
-        <div className="barra"><span>Contrato de prestação de serviços</span><span className="selo neutro">exemplo</span></div>
+        <div className="barra"><span>Contrato de prestação de serviços</span><span>Exemplo</span></div>
         <div className="palco" ref={palco} aria-label="Contrato de exemplo. Passe o mouse ou toque num trecho para iluminar.">
           <div ref={apagado}><Contrato className="apagado" /></div>
           <Contrato className="aceso" />
           <div className="anel" aria-hidden="true"><span className="cabo" /></div>
         </div>
-      </div>
-      <div className="achado-atual" aria-live="polite">
-        {p ? (
-          <div className="conteudo" key={ativo}>
-            <span className={"selo " + p.risco}>{p.risco === "alto" ? "Risco alto" : "Atenção"}</span>
-            <h3>{p.titulo}</h3>
-            <p>{p.texto}</p>
-            <p className="pedir"><b>O que pedir:</b> {p.pedir}</p>
-          </div>
-        ) : <div className="conteudo vazio">Leve a luz até um trecho do contrato.</div>}
-      </div>
-      <div className="trilha" role="group" aria-label="Ver cada ponto encontrado">
-        {PONTOS.map((q, i) => (
-          <button key={i} type="button" className={i === visitando ? "atual" : ""} aria-label={`Ponto ${i + 1}: ${q.titulo}`} onClick={() => estado.current.ir?.(i)}><span /></button>
-        ))}
+        <div className="achado-atual" aria-live="polite">
+          {p ? (
+            <div className="conteudo" key={ativo}>
+              <span className={"risco " + p.risco}>{p.risco === "alto" ? "Risco alto" : "Atenção"}</span>
+              <h3>{p.titulo}</h3>
+              <p>{p.texto}</p>
+              <p className="pedir"><b>O que pedir:</b> <em>{p.pedir}</em></p>
+            </div>
+          ) : <div className="conteudo vazio">Leve a luz até um trecho do contrato.</div>}
+        </div>
+        <div className="trilha" role="group" aria-label="Ver cada ponto encontrado">
+          {PONTOS.map((q, i) => (
+            <button key={i} type="button" className={i === visitando ? "atual" : ""} aria-label={`Ponto ${i + 1}: ${q.titulo}`} aria-pressed={i === visitando} onClick={() => estado.current.ir?.(i)}><span /></button>
+          ))}
+        </div>
       </div>
     </div>
   );

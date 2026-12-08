@@ -13,7 +13,7 @@ const B = 'http://127.0.0.1:8787';
   txt += "31. Fica eleito o foro da comarca de Manaus/AM.";
   const email = 'Maria.Teste+lupa@gmail.com';
 
-  await p.goto(B + '/'); ok(await p.isVisible('h1:has-text("Todo contrato tem uma parte no escuro")'), 'página inicial abre');
+  await p.goto(B + '/'); ok(await p.isVisible('h1:has-text("Leia o contrato antes de assinar")'), 'página inicial abre');
   await p.waitForFunction(() => /R\$/.test(document.getElementById('precoTexto')?.textContent || '')); ok(true, 'página inicial mostra preço');
   await p.goto(B + '/precos/'); await p.waitForSelector('.plano'); ok((await p.locator('.plano').count()) === 3, 'preços mostra 3 planos'); await p.goto(B + '/');
   ok(await p.isVisible('#topo >> text=Criar conta grátis'), 'cabeçalho sem login: Criar conta grátis');

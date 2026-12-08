@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Lanterna from "./Lanterna.jsx";
+import { Icone } from "../icones.jsx";
 import { useSessao } from "../sessao.jsx";
 import { Perguntas, useTitulo } from "../ui.jsx";
 import { preco } from "../lib.js";
@@ -14,9 +15,9 @@ const ACHADOS = [
 ];
 
 const PASSOS = [
-  ["Cole o contrato", "Copie o texto do PDF ou do e-mail e cole na Lupa."],
-  ["A Lupa lê até o fim", "Cláusula por cláusula, até a última página, onde as armadilhas costumam ficar."],
-  ["Negocie com o texto pronto", "Cada ponto vem explicado, com a frase que você pode propor no lugar."]
+  ["colar", "Cole o contrato", "Copie o texto do PDF ou do e-mail e cole na Lupa."],
+  ["ler", "A Lupa lê até o fim", "Cláusula por cláusula, até a última página, onde as armadilhas costumam ficar."],
+  ["negociar", "Negocie com o texto pronto", "Cada ponto vem explicado, com a frase que você pode propor no lugar."]
 ];
 
 const DUVIDAS = [
@@ -67,7 +68,7 @@ export default function Inicio() {
       <section className="wrap secao" id="como">
         <div className="cabeca"><h2>Como funciona</h2></div>
         <ol className="passos">
-          {PASSOS.map(([titulo, texto]) => <li key={titulo}><h3>{titulo}</h3><p>{texto}</p></li>)}
+          {PASSOS.map(([icone, titulo, texto]) => <li key={icone}><Icone nome={icone} /><h3>{titulo}</h3><p>{texto}</p></li>)}
         </ol>
       </section>
 
@@ -76,8 +77,8 @@ export default function Inicio() {
         {p?.avulsa && (
           <div className="preco-resumo">
             <div className="gr"><strong>Grátis</strong><span>a primeira análise, com os 3 pontos mais graves</span></div>
-            <div><strong>{preco(p.avulsa.centavos)}</strong><span>por contrato, quando precisar</span></div>
-            <div><strong>{cada(p.mensal)}</strong><span>cada, no plano mensal de {preco(p.mensal.centavos)}</span></div>
+            <div><strong>{preco(p.avulsa.centavos)}</strong><span>por contrato, só quando precisar</span></div>
+            <div><strong>{preco(p.mensal.centavos)}<small>/mês</small></strong><span>no plano mensal, com {p.mensal.creditos} análises todo mês ({cada(p.mensal)} cada)</span></div>
           </div>
         )}
         <div className="depois"><Link className="btn contorno" to="/precos/">Ver todos os preços</Link></div>

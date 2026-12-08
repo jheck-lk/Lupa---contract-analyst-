@@ -119,7 +119,7 @@ export default function Lanterna() {
   return (
     <div className="lanterna">
       <div className="folha-escura">
-        <div className="barra"><span>Contrato de prestação de serviços</span><span>Exemplo</span></div>
+        <div className="barra"><span>Contrato de prestação de serviços</span><span><span className="so-toque">Toque num trecho</span><span className="so-mouse">Passe o mouse</span></span></div>
         <div className="palco" ref={palco} aria-label="Contrato de exemplo. Passe o mouse ou toque num trecho para iluminar.">
           <div ref={apagado}><Contrato className="apagado" /></div>
           <Contrato className="aceso" />

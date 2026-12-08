@@ -71,6 +71,18 @@ Texto sobre o amarelo é sempre `#1a1405` (contraste 11:1).
 
 Texto do botão diz o que acontece ("Comprar pacote", "Analisar um contrato grátis"). Sem setas nem ícones decorativos.
 
+## Ícones
+
+Desenhados para a Lupa, em `site/src/icones.jsx`. Grade de 24px, traço fino (1.75) na cor do texto e **um único detalhe amarelo**, como se a luz da lupa batesse num ponto do desenho.
+
+- Usar onde o ícone ajuda a reconhecer algo rápido: os passos de "Como funciona", cada opção de preço e as garantias da página de preços.
+- Não usar em toda lista nem como enfeite de título.
+- Ícone novo segue o mesmo jeito: formas simples, cantos arredondados, só um detalhe de luz.
+
+## Preços
+
+O número grande é **o que a pessoa paga** (R$ 39,90/mês, R$ 69,90). Logo abaixo, quantas análises vêm e quanto sai cada uma, e em amarelo quanto economiza em relação à avulsa. Plano que cobra todo mês sempre mostra "/mês" e diz que pode cancelar.
+
 ## Movimento
 
 - A lupa passeia sozinha pelas cláusulas; com o mouse, segue o ponteiro; no celular, vai até o trecho tocado.
@@ -94,4 +106,4 @@ Para não parecer feito por IA nem modelo pronto:
 - Gradientes ou manchas de luz de enfeite.
 - Setas (→) em botões.
 - Etiqueta "Mais popular" em cima de plano.
-- Ícone em todo item de lista.
+- Ícone em todo item de lista ou ícone de banco de ícones genérico.

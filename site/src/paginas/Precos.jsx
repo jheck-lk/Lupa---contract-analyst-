@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { Icone } from "../icones.jsx";
 import { useSessao } from "../sessao.jsx";
 import { Aviso, Perguntas, useTitulo } from "../ui.jsx";
 import { api, comVoltar, preco } from "../lib.js";
@@ -14,12 +15,16 @@ const DUVIDAS = [
   ["Posso pedir o dinheiro de volta?", "Sim. Você pode desistir de uma compra em até 7 dias, como garante o Código de Defesa do Consumidor. Fale com a gente pela página de contato."]
 ];
 
-function Plano({ id, nome, para, dica, valor, unidade, cada, botao, destaque, usuario, comprar, ocupado }) {
+function Plano({ id, icone, nome, para, valor, unidade, detalhe, economia, botao, destaque, usuario, comprar, ocupado }) {
   const classe = "btn grande cheio " + (destaque ? "destaque" : "contorno");
   return (
     <div className={"op plano" + (destaque ? " aceso" : "")}>
-      <div><h3>{nome}</h3><p className="para">{para}</p>{dica && <p className="dica">{dica}</p>}</div>
-      <div><p className="valor">{valor}{unidade && <small>{unidade}</small>}</p>{cada && <p className="cada">{cada}</p>}</div>
+      <div className="op-nome"><Icone nome={icone} /><div><h3>{nome}</h3><p className="para">{para}</p></div></div>
+      <div className="op-preco">
+        <p className="valor">{valor}{unidade && <small>{unidade}</small>}</p>
+        <p className="cada">{detalhe}</p>
+        {economia && <p className="economia">{economia}</p>}
+      </div>
       {usuario
         ? <button className={classe} data-comprar={id} disabled={ocupado === id} onClick={() => comprar(id)}>{ocupado === id ? "Abrindo pagamento…" : botao}</button>
         : <Link className={classe} to={comVoltar("/criar-conta/", "/precos/")}>{botao}</Link>}
@@ -34,6 +39,8 @@ export default function Precos() {
   const [ocupado, setOcupado] = useState("");
   const p = config.produtos;
   const cada = x => preco(Math.round(x.centavos / x.creditos));
+  // Quanto sai mais barato que comprar as mesmas análises avulsas.
+  const economia = x => { const r = Math.round((1 - x.centavos / x.creditos / p.avulsa.centavos) * 100); return r > 0 ? `${r}% mais barato que a avulsa` : null; };
 
   async function comprar(id) {
     setOcupado(id); setAviso(null);
@@ -54,23 +61,23 @@ export default function Precos() {
         {p?.avulsa && (
           <div className="planos" id="planos">
             <div className="op gratis">
-              <div><h3>Primeira análise</h3><p className="para">Os 3 pontos mais graves, sem cartão.</p></div>
-              <div><p className="valor">Grátis</p></div>
+              <div className="op-nome"><Icone nome="gratis" /><div><h3>Primeira análise</h3><p className="para">Para conhecer a Lupa. Mostra os 3 pontos mais graves.</p></div></div>
+              <div className="op-preco"><p className="valor">Grátis</p><p className="cada">Sem cartão</p></div>
               <Link className="btn grande cheio contorno" to={usuario ? "/app/" : "/criar-conta/"}>{usuario ? "Analisar um contrato" : "Começar grátis"}</Link>
             </div>
-            <Plano id="avulsa" nome="Um contrato" para="Chegou um contrato e você quer ler hoje." valor={preco(p.avulsa.centavos)}
-              cada="Pix, cartão ou boleto" botao="Comprar 1 análise" usuario={usuario} comprar={comprar} ocupado={ocupado} />
-            <Plano id="pacote" nome={`Pacote com ${p.pacote.creditos}`} para="Para usar aos poucos. As análises não vencem." valor={cada(p.pacote)} unidade="cada"
-              cada={`${preco(p.pacote.centavos)} de uma vez`} botao="Comprar pacote" usuario={usuario} comprar={comprar} ocupado={ocupado} />
-            <Plano id="mensal" nome="Mensal" para={`${p.mensal.creditos} análises por mês. As que sobram ficam no saldo.`} dica="O mais barato se você fecha contrato toda semana" destaque
-              valor={cada(p.mensal)} unidade="cada" cada={`${preco(p.mensal.centavos)} por mês no cartão, cancele quando quiser`} botao="Assinar o mensal" usuario={usuario} comprar={comprar} ocupado={ocupado} />
+            <Plano id="avulsa" icone="folha" nome="Um contrato" para="Chegou um contrato e você quer ler hoje." valor={preco(p.avulsa.centavos)}
+              detalhe="1 análise completa" botao="Comprar 1 análise" usuario={usuario} comprar={comprar} ocupado={ocupado} />
+            <Plano id="pacote" icone="pilha" nome={`Pacote com ${p.pacote.creditos}`} para="Paga uma vez e usa aos poucos. As análises não vencem." valor={preco(p.pacote.centavos)}
+              detalhe={`${p.pacote.creditos} análises, ${cada(p.pacote)} cada`} economia={economia(p.pacote)} botao="Comprar pacote" usuario={usuario} comprar={comprar} ocupado={ocupado} />
+            <Plano id="mensal" icone="calendario" nome="Plano mensal" para={`Para quem fecha contrato toda semana. Todo mês entram ${p.mensal.creditos} análises; as que sobram ficam. Cancele quando quiser.`} destaque
+              valor={preco(p.mensal.centavos)} unidade="/mês" detalhe={`${p.mensal.creditos} análises por mês, ${cada(p.mensal)} cada`} economia={economia(p.mensal)} botao="Assinar o plano mensal" usuario={usuario} comprar={comprar} ocupado={ocupado} />
           </div>
         )}
 
         <div className="incluso">
-          <div><h3>Seu contrato não fica guardado</h3><p>O texto é lido, analisado e descartado.</p></div>
-          <div><h3>Pagamento pelo Mercado Pago</h3><p>A Lupa não vê nem guarda os dados do seu cartão.</p></div>
-          <div><h3>Se a análise falhar, não cobra</h3><p>A análise volta para o seu saldo sozinha.</p></div>
+          <div><Icone nome="cadeado" /><h3>Seu contrato não fica guardado</h3><p>O texto é lido, analisado e descartado.</p></div>
+          <div><Icone nome="cartao" /><h3>Pix, cartão ou boleto</h3><p>Pelo Mercado Pago. A Lupa não vê os dados do seu cartão. O plano mensal é só no cartão.</p></div>
+          <div><Icone nome="devolver" /><h3>Se a análise falhar, não cobra</h3><p>A análise volta para o seu saldo sozinha.</p></div>
         </div>
       </section>
 

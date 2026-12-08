@@ -60,6 +60,56 @@ function Nota({ p, i, ativo, aoEscolher }) {
 // Texto de mentira para os cartões borrados (os pontos de verdade ficam no servidor).
 const FALSO = { risco: "atencao", titulo: "Ponto escondido nesta análise", explicacao: "Este ponto aparece na análise completa, com a explicação em linguagem simples.", pedir: "O que pedir para mudar." };
 
+// Depois de uma análise de verdade: "ajudou?" e o botão de mandar a Lupa para alguém.
+const LINK_SITE = "https://lupa.lupacontratos.workers.dev";
+const TEXTO_INDICAR = "Achei um site que lê contrato e mostra as cláusulas que podem te prejudicar, com o que pedir para mudar. A primeira análise é grátis:";
+
+function Indicar({ className = "btn contorno" }) {
+  const toast = useToast();
+  async function indicar() {
+    if (navigator.share) { try { await navigator.share({ title: "Lupa de contratos", text: TEXTO_INDICAR, url: LINK_SITE }); } catch { /* fechou sem mandar */ } return; }
+    window.open("https://wa.me/?text=" + encodeURIComponent(TEXTO_INDICAR + " " + LINK_SITE), "_blank", "noopener");
+    toast({ tipo: "info", msg: "Abrimos o WhatsApp com a mensagem pronta." });
+  }
+  return <button className={className} onClick={indicar}>Mandar para alguém</button>;
+}
+
+function Opiniao() {
+  const toast = useToast();
+  const [ajudou, setAjudou] = useState(null);
+  const [comentario, setComentario] = useState("");
+  const [enviada, setEnviada] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  async function enviar(valor = ajudou, texto = comentario) {
+    setOcupado(true);
+    try { await api("/api/opiniao", { ajudou: valor, comentario: texto }); setEnviada(true); toast({ msg: "Valeu! Sua opinião vai direto para quem faz a Lupa." }); }
+    catch (e) { toast({ tipo: "erro", msg: e.message }); }
+    finally { setOcupado(false); }
+  }
+  if (enviada) return (
+    <div className="opiniao" id="opiniao">
+      <div><h2>Obrigado pela opinião</h2><p>Conhece alguém que vai assinar um contrato? A primeira análise é grátis para essa pessoa também.</p></div>
+      <div className="linha-botoes"><Indicar className="btn destaque" /></div>
+    </div>
+  );
+  return (
+    <div className="opiniao" id="opiniao">
+      <div><h2>Essa análise te ajudou?</h2><p>Sua resposta ajuda a deixar a Lupa melhor. Leva 10 segundos.</p></div>
+      <div className="linha-botoes">
+        <button className={"btn contorno" + (ajudou === true ? " escolhido" : "")} aria-pressed={ajudou === true} id="btAjudou" onClick={() => setAjudou(true)}>Sim, ajudou</button>
+        <button className={"btn contorno" + (ajudou === false ? " escolhido" : "")} aria-pressed={ajudou === false} id="btNaoAjudou" onClick={() => setAjudou(false)}>Não muito</button>
+      </div>
+      {ajudou !== null && (
+        <form className="opiniao-form" onSubmit={e => { e.preventDefault(); enviar(); }}>
+          <label htmlFor="comentario">{ajudou ? "O que foi mais útil? (opcional)" : "O que faltou ou ficou confuso? (opcional)"}</label>
+          <textarea id="comentario" rows={3} maxLength={600} value={comentario} onChange={e => setComentario(e.target.value)} placeholder="Não cole o contrato aqui, só a sua opinião." />
+          <div><button className="btn destaque" id="btOpiniao" disabled={ocupado}>{ocupado ? "Enviando…" : "Enviar opinião"}</button></div>
+        </form>
+      )}
+    </div>
+  );
+}
+
 // Enquanto a IA lê: uma prévia do resultado (como o YouTube faz ao carregar), com o contrato
 // passando de leve ao fundo e a lupa flutuando por cima.
 function Carregando({ texto }) {
@@ -234,6 +284,7 @@ export default function Analisar() {
             <p className="resumo">{analise.resumo}</p>
           </div>
           <p className="aviso-ia">{exemplo && "Exemplo com um contrato inventado. "}Leitura feita por IA, para apoiar você: não é consultoria jurídica e pode deixar passar pontos importantes.</p>
+          {!exemplo && !local && usuario && <Opiniao key={analise.resumo + total} />}
         </section>
       )}
 

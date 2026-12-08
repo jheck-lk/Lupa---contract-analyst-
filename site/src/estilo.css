@@ -454,3 +454,16 @@ main>.secao:last-child{padding-bottom:clamp(64px,9vw,112px)}
 /* ---------- texto embaralhado (carregamento) ---------- */
 .embaralhado .simbolo{color:var(--luz);opacity:.75}
 .veredito.esq .nivel{color:var(--suave);font-size:clamp(19px,2.4vw,24px);min-height:1.3em}
+
+/* ---------- opinião depois da análise ---------- */
+.opiniao{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px 24px;margin-top:16px;padding:18px 22px;border-radius:var(--raioCaixa);border:1px dashed rgba(242,193,78,.35);background:var(--luzSuave)}
+.opiniao h2{font-size:20px}
+.opiniao p{color:var(--suave);font-size:15px;margin-top:4px}
+.opiniao .linha-botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:0}
+.opiniao-form{grid-column:1/-1;display:grid;gap:8px}
+.opiniao-form label{font-weight:600;font-size:15px}
+.opiniao-form textarea{width:100%;font:16px/1.5 var(--letra);padding:10px 12px;border-radius:var(--raio);border:1px solid var(--linha2);background:var(--campo);color:var(--texto);resize:vertical}
+.opiniao-form textarea:focus{outline:none;border-color:var(--luz)}
+@media(max-width:700px){.opiniao{grid-template-columns:minmax(0,1fr)}.opiniao .linha-botoes .btn{flex:1}}
+.opiniao .btn.escolhido{border-color:var(--luz);color:var(--luz);background:rgba(242,193,78,.12)}
+.opiniao{margin-bottom:8px}

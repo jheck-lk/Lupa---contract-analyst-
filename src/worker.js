@@ -101,6 +101,7 @@ async function rotear(request, env, ctx, url) {
   if (rota === "POST /api/pagamento/comprar") return comprar(request, env, url, uid);
   if (rota === "POST /api/pagamento/cancelar-assinatura") return cancelar(env, uid);
   if (rota === "POST /api/analisar") return rotaAnalisar(request, env, ctx, url, uid);
+  if (rota === "POST /api/opiniao") return guardarOpiniao(request, env, uid);
 
   return erro(404, "nao_encontrado", "Rota não existe.");
 }
@@ -285,9 +286,21 @@ async function excluirConta(request, env, url, uid) {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM tokens WHERE usuario_id = ?").bind(uid),
     env.DB.prepare("UPDATE compras SET usuario_id = NULL WHERE usuario_id = ?").bind(uid),
+    env.DB.prepare("UPDATE opinioes SET usuario_id = NULL WHERE usuario_id = ?").bind(uid),
     env.DB.prepare("DELETE FROM usuarios WHERE id = ?").bind(uid)
   ]);
   return json({ ok: true }, 200, { "Set-Cookie": cookieDeSaida(!ehLocal(url)) });
+}
+
+// ---------- opinião de quem testou ----------
+async function guardarOpiniao(request, env, uid) {
+  const { ajudou, comentario } = await lerCorpo(request);
+  if (typeof ajudou !== "boolean") return erro(400, "opiniao", "Escolha se a análise ajudou ou não.");
+  const texto = String(comentario || "").trim().slice(0, 600);
+  const hoje = await env.DB.prepare("SELECT COUNT(*) AS n FROM opinioes WHERE usuario_id = ? AND quando > datetime('now', '-1 day')").bind(uid).first();
+  if (hoje.n >= 20) return erro(429, "opiniao", "Recebemos várias opiniões suas hoje. Obrigado!");
+  await env.DB.prepare("INSERT INTO opinioes (usuario_id, ajudou, comentario) VALUES (?, ?, ?)").bind(uid, ajudou ? 1 : 0, texto || null).run();
+  return json({ ok: true });
 }
 
 // ---------- pagamento ----------

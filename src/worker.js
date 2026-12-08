@@ -287,6 +287,7 @@ async function excluirConta(request, env, url, uid) {
     env.DB.prepare("DELETE FROM tokens WHERE usuario_id = ?").bind(uid),
     env.DB.prepare("UPDATE compras SET usuario_id = NULL WHERE usuario_id = ?").bind(uid),
     env.DB.prepare("UPDATE opinioes SET usuario_id = NULL WHERE usuario_id = ?").bind(uid),
+    env.DB.prepare("DELETE FROM interesse WHERE usuario_id = ?").bind(uid),
     env.DB.prepare("DELETE FROM usuarios WHERE id = ?").bind(uid)
   ]);
   return json({ ok: true }, 200, { "Set-Cookie": cookieDeSaida(!ehLocal(url)) });
@@ -308,7 +309,11 @@ async function comprar(request, env, url, uid) {
   const { produto } = await lerCorpo(request);
   const p = PRODUTOS[produto];
   if (!p) return erro(400, "produto", "Plano inexistente.");
-  if (!pagamentoConfigurado(env)) return erro(503, "pagamento", "Os pagamentos ainda não estão ativos. Volte em breve.");
+  if (!pagamentoConfigurado(env)) {
+    // Guarda a intenção de compra (no máximo uma por plano por dia) para saber quem quer pagar.
+    await env.DB.prepare("INSERT INTO interesse (usuario_id, produto) SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM interesse WHERE usuario_id = ? AND produto = ? AND quando > datetime('now', '-1 day'))").bind(uid, produto, uid, produto).run();
+    return erro(503, "pagamento_em_breve", "Os pagamentos ainda não estão ativos. Volte em breve.");
+  }
   const u = await env.DB.prepare("SELECT id, email, assinatura_status FROM usuarios WHERE id = ?").bind(uid).first();
   try {
     if (p.tipo === "assinatura") {

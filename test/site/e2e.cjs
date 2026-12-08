@@ -71,6 +71,8 @@ const B = 'http://127.0.0.1:8787';
   await p.goto(B + '/precos/'); await p.waitForSelector('[data-comprar]');
   await p.click('[data-comprar="pacote"]'); await p.waitForSelector('#avisoPlanos:not([hidden])');
   ok((await p.textContent('#avisoPlanos')).includes('ainda'), 'sem Mercado Pago configurado: aviso claro');
+  await p.waitForSelector('#modalEmBreve[open]'); ok(true, 'clique no plano abre o aviso de em breve');
+  await p.click('#modalEmBreve .btn.cheio');
 
   // trocar senha
   await p.goto(B + '/conta/'); await p.waitForSelector('main#conta');

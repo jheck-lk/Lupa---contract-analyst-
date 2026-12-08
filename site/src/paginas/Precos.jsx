@@ -4,6 +4,7 @@ import { Icone } from "../icones.jsx";
 import { useSessao } from "../sessao.jsx";
 import { Aviso, Perguntas, useTitulo } from "../ui.jsx";
 import { api, comVoltar, preco } from "../lib.js";
+import { Modal } from "../efeitos.jsx";
 
 const DUVIDAS = [
   ["Qual opção escolher?", "Vai assinar um contrato só? A avulsa resolve. Fecha contrato de vez em quando, com fornecedor, cliente ou aluguel? O pacote sai mais barato e não vence. Fecha contrato toda semana? O plano mensal tem o menor preço por análise."],
@@ -37,6 +38,7 @@ export default function Precos() {
   const { config, usuario } = useSessao();
   const [aviso, setAviso] = useState(null);
   const [ocupado, setOcupado] = useState("");
+  const [emBreve, setEmBreve] = useState(false);
   const p = config.produtos;
   const cada = x => preco(Math.round(x.centavos / x.creditos));
   // Quanto sai mais barato que comprar as mesmas análises avulsas.
@@ -45,7 +47,11 @@ export default function Precos() {
   async function comprar(id) {
     setOcupado(id); setAviso(null);
     try { const { url } = await api("/api/pagamento/comprar", { produto: id }); location.href = url; }
-    catch (e) { setAviso({ tipo: "erro", msg: e.message }); setOcupado(""); }
+    catch (e) {
+      setOcupado("");
+      if (e.codigo === "pagamento_em_breve") setEmBreve(true);
+      else setAviso({ tipo: "erro", msg: e.message });
+    }
   }
 
   return (
@@ -85,6 +91,12 @@ export default function Precos() {
         <div className="cabeca"><h2>Dúvidas sobre pagamento</h2></div>
         <Perguntas itens={DUVIDAS} />
       </section>
+      <Modal id="modalEmBreve" aberto={emBreve} aoFechar={() => setEmBreve(false)} titulo="O pagamento abre em breve">
+        <p>Anotamos que você quer esse plano. Assim que o pagamento estiver funcionando, avisamos no seu e-mail.</p>
+        <div className="modal-acoes">
+          <button className="btn cheio" onClick={() => setEmBreve(false)}>Entendi</button>
+        </div>
+      </Modal>
     </main>
   );
 }

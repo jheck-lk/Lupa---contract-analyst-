@@ -2,53 +2,31 @@
 // Nela a análise usa o Claude da própria conta de quem abre: sem servidor, sem login,
 // sem créditos e sem custo de API. Serve para os testes manuais com contratos reais.
 //
-// Uso: node scripts/artefato.mjs   →   gera dist/lupa-artefato.html
+// Uso: npm run artefato   →   gera dist/lupa-artefato.html
 import fs from "node:fs";
+import { build } from "vite";
+import react from "@vitejs/plugin-react";
 
-const ler = f => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8");
-let html = ler("public/app/index.html");
-const css = ler("public/estilo.css");
-const analise = ler("src/analise.js").replace(/^export /gm, "");
+const raiz = new URL("../", import.meta.url).pathname;
+const saida = raiz + "dist/artefato/";
 
-function trocar(de, para) {
-  if (!html.includes(de)) throw new Error("Não achei no app: " + de);
-  html = html.replace(de, para);
-}
+await build({
+  root: raiz + "site",
+  configFile: false,
+  logLevel: "warn",
+  plugins: [react()],
+  build: { outDir: saida, emptyOutDir: true, modulePreload: false, cssCodeSplit: false, rollupOptions: { input: raiz + "site/artefato.html" } }
+});
 
-trocar('<link rel="stylesheet" href="/estilo.css">', `<style>\n${css}</style>`);
-trocar('<title>Analisar contrato | Lupa de contratos</title>', "<title>Lupa de contratos (teste)</title>");
-// No artefato não há site em volta: sem menu, sem rodapé com links, sem login.
-trocar('<script src="/js/comum.js" defer></script>', "");
-trocar('<link rel="icon" href="/favicon.svg">', "");
-const logo = ler("public/js/comum.js").match(/const LOGO = `(.*?)`;/)[1];
-trocar('<header id="topo"></header>', `<header class="topo"><div class="wrap"><span class="logo">${logo}<span>Lupa<small>de contratos</small></span></span></div></header>`);
-trocar('<footer id="rodape"></footer>', "");
+// Junta o JavaScript e o CSS dentro do HTML.
+let html = fs.readFileSync(saida + "artefato.html", "utf8");
+const embutir = (texto, para) => html.split(texto).join(para);
+for (const [tag, arquivo] of [...html.matchAll(/<script type="module" crossorigin src="(\/assets\/[^"]+\.js)"><\/script>/g)].map(m => [m[0], m[1]]))
+  html = embutir(tag, `<script type="module">\n${fs.readFileSync(saida + arquivo.slice(1), "utf8").replace(/<\/script/g, "<\\/script")}\n</script>`);
+for (const [tag, arquivo] of [...html.matchAll(/<link rel="stylesheet" crossorigin href="(\/assets\/[^"]+\.css)">/g)].map(m => [m[0], m[1]]))
+  html = embutir(tag, `<style>\n${fs.readFileSync(saida + arquivo.slice(1), "utf8")}\n</style>`);
+if (/src="\/assets|href="\/assets/.test(html)) throw new Error("Sobrou arquivo de fora no artefato.");
 
-const motor = `<script>
-{
-${analise}
-let sample = null;
-async function pegarSample() {
-  if (sample) return sample;
-  for (let i = 0; i < 20 && !window.claude?.use; i++) await new Promise(r => setTimeout(r, 250));
-  if (!window.claude?.use) throw Object.assign(new Error("Abra esta página dentro do Claude."), { code: "not_granted" });
-  sample = await window.claude.use("sample");
-  if (!sample) throw Object.assign(new Error("Sem permissão para usar o Claude aqui."), { code: "not_granted" });
-  return sample;
-}
-window.LupaLocal = {
-  async analisar(texto, aoProgresso) {
-    const s = await pegarSample();
-    const perguntar = async prompt => lerJSON((await s(prompt, { modelTier: "quick" })).text);
-    return analisar(texto.slice(0, MAX_CARACTERES), perguntar, 4, aoProgresso);
-  }
-};
-}
-</script>
-`;
-const i = html.lastIndexOf("<script>");
-html = html.slice(0, i) + motor + html.slice(i);
-
-fs.mkdirSync(new URL("../dist/", import.meta.url), { recursive: true });
-fs.writeFileSync(new URL("../dist/lupa-artefato.html", import.meta.url), html);
+fs.writeFileSync(raiz + "dist/lupa-artefato.html", html);
+fs.rmSync(saida, { recursive: true });
 console.log("Gerado: dist/lupa-artefato.html (" + Math.round(html.length / 1024) + " KB)");

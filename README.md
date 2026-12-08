@@ -8,14 +8,14 @@ Cole um contrato e a Lupa marca as cláusulas que podem prejudicar quem assina, 
 
 | Parte | Onde | O que faz |
 |---|---|---|
-| Site | `public/` | Início com a lupa interativa, análise, preços, quem somos, contato, termos, privacidade e 404 |
+| Site | `site/` | Feito em React. Início com a lupa-lanterna, análise, preços, contas, quem somos, contato, termos, privacidade e página não encontrada |
 | Contas | `src/senha.js`, `src/sessao.js` | E-mail e senha ou Google, confirmação de e-mail, esqueci a senha, trocar senha, excluir conta |
 | Análise | `src/analise.js`, `src/ia.js` | Lê o contrato em partes ao mesmo tempo, faz uma checagem final no texto inteiro e junta sem repetir |
 | Cobrança | `src/worker.js` | Créditos, análise grátis e devolução quando a análise falha, tudo no servidor |
 | Pagamento | `src/pagamento.js`, `src/produtos.js` | Mercado Pago: avulsa, pacote e plano mensal |
 | E-mails | `src/email.js` | Confirmação e nova senha pelo Resend |
 | Banco | `migrations/` | Contas, compras, links de e-mail e registros de acesso |
-| Visual | `public/estilo.css`, `public/icones.svg`, `public/js/comum.js` | Cores, letras, ícones próprios, cabeçalho e rodapé |
+| Visual | `site/src/estilo.css`, `site/src/icones.jsx`, `site/src/ui.jsx` | Cores, letras, ícones próprios, cabeçalho e rodapé |
 
 ### Regras que o código garante
 
@@ -34,7 +34,8 @@ Ficam em `src/produtos.js`; o site todo acompanha. Hoje: análise avulsa R$ 19,9
 ```
 npm install
 cp .dev.vars.example .dev.vars
-npm run dev        # http://localhost:8787, com login de teste e IA de mentira (não gasta nada)
+npm run dev        # monta o site e abre http://localhost:8787, com login de teste e IA de mentira (não gasta nada)
+npm run dev:site   # opcional, com o anterior aberto: o site com recarga automática ao mexer no código
 npm test           # testes da análise, das senhas e do pagamento
 ```
 
@@ -45,7 +46,7 @@ No computador, nenhum e-mail é enviado: os links de confirmação e de nova sen
 Para testar com contratos reais sem pagar API, há uma versão da página de análise que roda como artefato no Claude, usando o Claude da conta de quem abre.
 
 ```
-node scripts/artefato.mjs   # gera dist/lupa-artefato.html
+npm run artefato   # gera dist/lupa-artefato.html
 ```
 
 Antes de colar contratos de verdade, desligue em claude.ai, nas configurações de privacidade, o uso das conversas para melhorar os modelos, e peça para apagarem nomes, CPFs e endereços.
@@ -72,7 +73,7 @@ Dá para fazer tudo pelo navegador do celular. As chaves secretas vão **só** n
 
 - [ ] Empresa aberta (ou responsável maior de idade) para receber pelo Mercado Pago.
 - [ ] Dados da empresa no lugar dos colchetes: rodapé, Termos, Privacidade, Contato e Quem somos.
-- [ ] Texto "Quem está por trás" em `public/sobre/index.html`.
+- [ ] Texto "Quem está por trás" em `site/src/paginas/Textos.jsx`.
 - [ ] Termos de Uso e Política de Privacidade revisados por um advogado.
 - [ ] Chave de IA de um plano que não treina com os dados enviados.
 - [ ] Pagamento testado de ponta a ponta no modo de teste do Mercado Pago, incluindo o plano mensal e o cancelamento.

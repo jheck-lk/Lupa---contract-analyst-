@@ -3,13 +3,13 @@ name = "lupa"
 main = "src/worker.js"
 compatibility_date = "2026-11-01"
 
-# Páginas (site de venda, ferramenta, termos) ficam na pasta public/.
-# O que começa com /api/ passa pelo Worker.
+# O site (React) fica em site/ e é montado na pasta build/ por "npm run build".
+# O que começa com /api/ passa pelo Worker; o resto é o site.
 [assets]
-directory = "public"
+directory = "build"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
-not_found_handling = "404-page"   # endereço que não existe mostra public/404.html
+not_found_handling = "single-page-application"   # qualquer endereço abre o site, e o React mostra a página certa (ou "não encontrada")
 
 # Banco de dados (contas, créditos e registros de acesso). Nunca guarda contratos.
 # Depois de criar o banco no painel da Cloudflare, cole o ID dele abaixo.

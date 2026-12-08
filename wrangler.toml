@@ -16,7 +16,7 @@ not_found_handling = "single-page-application"   # qualquer endereço abre o sit
 [[d1_databases]]
 binding = "DB"
 database_name = "lupa"
-database_id = "COLE_AQUI_O_ID_DO_BANCO"
+database_id = "fdd8eca8-8197-4c17-a7c9-cafacb636c95"
 migrations_dir = "migrations"
 
 # Uma vez por dia: apaga registros de acesso com mais de 6 meses (Marco Civil, art. 15).

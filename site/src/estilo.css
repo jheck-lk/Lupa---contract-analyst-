@@ -242,7 +242,9 @@ button,input,textarea{font:inherit;color:inherit}
 .marcar input{width:20px;height:20px;margin-top:1px;accent-color:var(--luz);flex:none}
 .rodape-caixa{text-align:center;font-size:14.5px;color:var(--suave)}
 .google{min-height:44px;display:flex;justify-content:center}
-.robo:empty{display:none}
+.robo{min-height:65px}
+.robo-erro{color:var(--alto);font-size:14px;margin-top:6px}
+.google iframe{color-scheme:light} /* sem isso, o celular pinta um fundo branco em volta do botão do Google */
 .aviso{padding:12px 14px;border-radius:var(--raio);font-size:15px;border:1px solid}
 .aviso.erro{background:rgba(255,122,107,.09);border-color:rgba(255,122,107,.35);color:#ffd5cf}
 .aviso.info{background:rgba(160,170,210,.08);border-color:rgba(160,170,210,.28);color:#dfe2ee}

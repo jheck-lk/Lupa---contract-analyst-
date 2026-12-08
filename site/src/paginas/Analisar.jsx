@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useSessao } from "../sessao.jsx";
-import { Aviso, CaixaRobo, useRobo, useTitulo } from "../ui.jsx";
+import { Aviso, useTitulo } from "../ui.jsx";
 import { api, plural } from "../lib.js";
 import { EXEMPLO, ANALISE_EXEMPLO } from "./exemplo.js";
 
@@ -58,7 +58,6 @@ export default function Analisar() {
   useTitulo("Analisar contrato");
   const { config, usuario, setUsuario, local } = useSessao();
   const navegar = useNavigate();
-  const robo = useRobo();
   const [contrato, setContrato] = useState(EXEMPLO);
   const [analise, setAnalise] = useState(ANALISE_EXEMPLO);
   const [editando, setEditando] = useState(false);
@@ -103,17 +102,16 @@ export default function Analisar() {
     if (!usuario) { sessionStorage.setItem("lupa_rascunho", texto); setPedirConta(true); return; }
     if (!usuario.creditos && !usuario.gratisDisponivel) return setStatus({ tipo: "erro", msg: <>Você já usou sua análise grátis. <Link to="/precos/">Escolha um plano</Link> para continuar.</> });
     if (!usuario.creditos && !usuario.emailConfirmado) return setStatus({ tipo: "erro", msg: <>Confirme seu e-mail para liberar a análise grátis. O link está na sua caixa de entrada. <Link to="/conta/">Reenviar link</Link></> });
-    if (robo.ativo && !robo.token()) return setStatus({ tipo: "info", msg: "Espere a confirmação de que você não é um robô, logo acima." });
     setLendo(true); setStatus({ tipo: "info", msg: "Lendo seu contrato em partes, com calma… pode levar até 1 minuto." });
     try {
-      const r = await api("/api/analisar", { texto, turnstile: robo.token() });
+      const r = await api("/api/analisar", { texto });
       setUsuario(r.usuario);
       mostrar(r, texto);
       setStatus(r.cobrada ? null : { tipo: "erro", msg: "Parte da leitura falhou, então o resultado pode estar incompleto. Esta análise não foi cobrada: tente de novo daqui a pouco." });
     } catch (e) {
       setStatus({ tipo: "erro", msg: <>{e.message} {e.codigo === "sem_creditos" && <Link to="/precos/">Ver planos</Link>}{e.codigo === "confirmar_email" && <Link to="/conta/">Reenviar link</Link>}</> });
       if (e.status === 401) setUsuario(null);
-    } finally { setLendo(false); robo.reset(); }
+    } finally { setLendo(false); }
   }
 
   // Versão de teste dentro do Claude: a análise roda com o Claude da própria conta.
@@ -190,7 +188,6 @@ export default function Analisar() {
               <textarea id="campo" ref={campoRef} value={campo} onChange={e => setCampo(e.target.value)} placeholder="Cole aqui o texto do contrato" />
               <p className={"contagem" + (n > LIMITE ? " passou" : "")} aria-live="polite">{contagem}</p>
               <p className="dica">Se quiser, apague nomes, CPFs e endereços antes de colar. A análise funciona do mesmo jeito, e o texto não fica guardado.</p>
-              <CaixaRobo robo={robo} />
               <div className="acoes">
                 <button id="btAnalisar" className="btn destaque grande" onClick={analisar} disabled={lendo}>{lendo ? "Lendo…" : "Analisar contrato"}</button>
                 <button id="btExemplo" className="btn contorno grande" onClick={() => setCampo(EXEMPLO)}>Usar o exemplo</button>

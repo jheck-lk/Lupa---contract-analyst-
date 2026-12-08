@@ -94,7 +94,13 @@ export function useRobo() {
     let vivo = true;
     carregarScript("https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit").then(() => {
       if (!vivo || !lugar.current) return;
-      id.current = window.turnstile.render(lugar.current, { sitekey: chave, language: "pt-br", theme: "dark", callback: t => { token.current = t; }, "expired-callback": () => { token.current = ""; } });
+      id.current = window.turnstile.render(lugar.current, {
+        sitekey: chave, language: "pt-br", theme: "dark", size: "flexible", retry: "auto", "refresh-expired": "auto",
+        callback: t => { token.current = t; setErro(""); },
+        "expired-callback": () => { token.current = ""; },
+        // O código ajuda a descobrir o motivo (ex.: 110200 = endereço do site não cadastrado no Turnstile).
+        "error-callback": codigo => { token.current = ""; setErro(`A verificação contra robôs falhou (código ${codigo}). Recarregue a página.`); return true; }
+      });
     }).catch(() => setErro("Não deu para carregar a proteção contra robôs. Recarregue a página."));
     return () => { vivo = false; if (id.current !== null) { window.turnstile?.remove(id.current); id.current = null; } };
   }, [chave]);
@@ -106,7 +112,8 @@ export function useRobo() {
   };
 }
 export function CaixaRobo({ robo, hidden }) {
-  return <div className="robo" ref={robo.lugar} hidden={hidden || !robo.ativo}>{robo.erro}</div>;
+  // A caixa precisa ficar visível enquanto verifica: escondida, o Turnstile não termina nunca.
+  return <div hidden={hidden || !robo.ativo}><div className="robo" ref={robo.lugar} />{robo.erro && <p className="robo-erro" role="alert">{robo.erro}</p>}</div>;
 }
 
 // Botão "Continuar com o Google". Some sozinho se o Google não estiver configurado.
@@ -121,6 +128,9 @@ export function BotaoGoogle({ aoEntrar, aoErrar, aoMostrar }) {
     carregarScript("https://accounts.google.com/gsi/client").then(() => {
       window.google.accounts.id.initialize({
         client_id: config.googleClientId,
+        // No Chrome, entra pelo próprio navegador (FedCM) em vez de abrir uma janela do Google,
+        // que em alguns celulares fica em branco. Onde não houver, volta à janela.
+        use_fedcm_for_button: true,
         callback: async r => {
           try { chamadas.current.aoEntrar(await api("/api/entrar/google", { credential: r.credential })); }
           catch (e) { chamadas.current.aoErrar?.(e); }

@@ -2,3 +2,6 @@
 MODO_DEV = "1"             # libera o login de teste e a IA falsa, só em localhost
 IA_PROVEDOR = "falso"      # IA de mentira, responde na hora e não gasta nada
 SESSAO_SEGREDO = "qualquer-texto-comprido-so-para-teste"
+# No computador, desliga o anti-robô e o login com Google configurados no wrangler.toml
+TURNSTILE_SITE_KEY = ""
+GOOGLE_CLIENT_ID = ""

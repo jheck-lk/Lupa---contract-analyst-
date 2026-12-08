@@ -331,12 +331,12 @@ async function webhookMercadoPago(request, env, url) {
 
 // ---------- análise ----------
 async function rotaAnalisar(request, env, ctx, url, uid) {
-  const { texto: bruto, turnstile } = await lerCorpo(request);
+  // Sem anti-robô aqui: só quem já entrou chega nesta rota, e cada conta tem uma análise grátis
+  // (o anti-robô fica no cadastro e no login por e-mail, e o limite por minuto vale para todos).
+  const { texto: bruto } = await lerCorpo(request);
   const texto = String(bruto || "").trim();
   if (texto.length < 80) return erro(400, "curto", "Cole o contrato inteiro, ou pelo menos algumas cláusulas.");
   if (texto.length > MAX_CARACTERES) return erro(413, "longo", `O contrato passou do limite de ${MAX_CARACTERES.toLocaleString("pt-BR")} caracteres (umas 25 páginas).`);
-
-  if (!(await verificarTurnstile(env, url, turnstile, request.headers.get("CF-Connecting-IP")))) return ERRO_ROBO();
 
   // Cobra ANTES de analisar, num passo só no banco (dois cliques ao mesmo tempo não gastam o mesmo crédito).
   // Tem crédito? Análise completa. Não tem, ainda não usou a grátis e confirmou o e-mail? Análise grátis.

@@ -42,6 +42,6 @@ IA_SIMULTANEAS = "2"             # pedidos à IA ao mesmo tempo (plano grátis d
 CLAUDE_MODELO = "claude-haiku-5-5"  # quando usar a API oficial da Anthropic
 ANTHROPIC_URL = ""               # vazio = API oficial da Anthropic; ou o endereço do intermediário no mesmo formato
 IA_RESERVA = ""                  # opcional: o outro motor, usado se o principal falhar
-GOOGLE_CLIENT_ID = ""            # ID do cliente OAuth do Google (login)
+GOOGLE_CLIENT_ID = "648396477805-ue9fa3g14e63mij99fhmsv5iuslqjcct.apps.googleusercontent.com"            # ID do cliente OAuth do Google (login)
 TURNSTILE_SITE_KEY = "0x4AAAAAAGmnQVM-xgU9Tp08"          # chave pública do Turnstile (anti-robô)
 EMAIL_REMETENTE = ""             # ex.: "Lupa de contratos <nao-responda@seudominio.com.br>" (domínio verificado no Resend)

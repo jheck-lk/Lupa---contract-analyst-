@@ -6,6 +6,10 @@ import { api, plural } from "../lib.js";
 import { EXEMPLO, ANALISE_EXEMPLO } from "./exemplo.js";
 import { textoDoPdf, textoDasFotos } from "../extrair.js";
 import { Logo } from "../icones.jsx";
+import { Embaralhar, Modal, transicao, useToast } from "../efeitos.jsx";
+
+// Frases do carregamento (embaralham e se formam uma depois da outra).
+const ETAPAS = ["Separando as cláusulas", "Procurando multas e prazos de aviso", "Conferindo reajuste, foro e renovação", "Vendo o que pode te prejudicar", "Escrevendo o que pedir para mudar"];
 
 const NIVEL = { alto: "Risco alto", medio: "Atenção", baixo: "Risco baixo" };
 const LIMITE = 100000;
@@ -66,7 +70,7 @@ function Carregando({ texto }) {
     <div className="carregando" ref={ref} aria-busy="true">
       <p className="so-leitor" role="status">Lendo seu contrato. Pode levar até 1 minuto.</p>
       <section className="wrap" aria-hidden="true">
-        <div className="veredito esq">{osso("titulo-osso")}<div className="placar">{osso("selo-osso")}{osso("selo-osso")}</div>{osso()}{osso("curto")}</div>
+        <div className="veredito esq"><p className="nivel"><Embaralhar frases={ETAPAS} />…</p><div className="placar">{osso("selo-osso")}{osso("selo-osso")}</div>{osso()}{osso("curto")}</div>
       </section>
       <div className="wrap mesa" aria-hidden="true">
         <div className="folha folha-lendo">
@@ -96,6 +100,7 @@ export default function Analisar() {
   const [extraindo, setExtraindo] = useState(null); // { msg, porcento } enquanto lê foto ou PDF
   const campoRef = useRef(null), vereditoRef = useRef(null), fotoRef = useRef(null), pdfRef = useRef(null);
   const exemplo = analise === ANALISE_EXEMPLO;
+  const toast = useToast();
 
   // Voltou do cadastro/login com um contrato colado antes? Devolve o texto ao campo.
   useEffect(() => {
@@ -128,8 +133,8 @@ export default function Analisar() {
         if (texto.length < 80) return setStatus({ tipo: "erro", msg: "Não deu para ler o texto da foto. Tente com mais luz, o papel reto e a página inteira aparecendo." });
       }
       setCampo(c => (c.trim() ? c.trim() + "\n\n" : "") + texto);
-      setStatus({ tipo: "ok", msg: tipoArquivo === "pdf" ? "Pronto. Confira o texto abaixo e toque em Analisar contrato."
-        : "Pronto. Confira o texto abaixo: a leitura da foto pode trocar algumas letras. Depois, toque em Analisar contrato." });
+      toast({ msg: tipoArquivo === "pdf" ? "Texto do PDF pronto. Confira abaixo e toque em Analisar contrato."
+        : "Texto da foto pronto. Confira abaixo: a leitura pode trocar algumas letras.", tempo: 6000 });
     } catch (e) {
       console.error("extrair", e);
       setStatus({ tipo: "erro", msg: tipoArquivo === "pdf" ? "Não deu para abrir esse PDF. Ele pode estar protegido por senha." : "Não deu para ler a foto agora. Tente de novo." });
@@ -161,9 +166,14 @@ export default function Analisar() {
     setLendo(true); setStatus(null);
     try {
       const r = await api("/api/analisar", { texto });
-      setUsuario(r.usuario);
-      mostrar(r, texto);
-      setStatus(r.cobrada ? null : { tipo: "erro", msg: "Parte da leitura falhou, então o resultado pode estar incompleto. Esta análise não foi cobrada: tente de novo daqui a pouco." });
+      // O resultado se abre num círculo a partir da lupa que estava flutuando.
+      const l = document.querySelector(".lupa-voando")?.getBoundingClientRect();
+      transicao(() => {
+        setLendo(false); setUsuario(r.usuario); mostrar(r, texto);
+        setStatus(r.cobrada ? null : { tipo: "erro", msg: "Parte da leitura falhou, então o resultado pode estar incompleto. Esta análise não foi cobrada: tente de novo daqui a pouco." });
+      }, l ? l.left + l.width / 2 : undefined, l ? l.top + l.height / 2 : undefined);
+      const n = r.pontos.length + (r.ocultos || 0);
+      toast({ msg: n ? `Análise pronta: ${plural(n, "ponto para olhar", "pontos para olhar")}.` : "Análise pronta: nada grave encontrado." });
     } catch (e) {
       setStatus({ tipo: "erro", msg: <>{e.message} {e.codigo === "sem_creditos" && <Link to="/precos/">Ver planos</Link>}{e.codigo === "confirmar_email" && <Link to="/conta/">Reenviar link</Link>}</> });
       if (e.status === 401) setUsuario(null);
@@ -200,7 +210,7 @@ export default function Analisar() {
           <p>{exemplo ? "Cole o texto e veja o que pode te prejudicar antes de assinar. Abaixo, um exemplo com um contrato inventado: toque num trecho grifado para ver a explicação."
             : "Este é o resultado do seu contrato. Toque num trecho grifado para ver a explicação."}</p>
         </div>
-        {!editando && <button id="btTopo" className="btn destaque grande" onClick={comecar}>{exemplo ? "Analisar meu contrato" : "Analisar outro contrato"}</button>}
+        {!editando && <button id="btTopo" className="btn destaque grande magnetico" onClick={comecar}>{exemplo ? "Analisar meu contrato" : "Analisar outro contrato"}</button>}
       </section>
 
       {(local || config.modoDev) && (
@@ -235,6 +245,7 @@ export default function Analisar() {
               <div className="texto" id="texto">
                 {grifar(contrato, analise.pontos).map((t, k) => t.i === undefined ? t.texto : (
                   <mark key={k} className={tipo(analise.pontos[t.i]) + (ativo === t.i ? " ativo" : "")} data-i={t.i} tabIndex={0}
+                    data-dica={(analise.pontos[t.i].risco === "alto" ? "Risco alto: " : "Atenção: ") + analise.pontos[t.i].titulo}
                     onClick={() => escolher(t.i, "nota")} onKeyDown={e => e.key === "Enter" && escolher(t.i, "nota")}>{t.texto}</mark>
                 ))}
               </div>
@@ -257,19 +268,17 @@ export default function Analisar() {
               <p className={"contagem" + (n > LIMITE ? " passou" : "")} aria-live="polite">{contagem}</p>
               <p className="dica">Se quiser, apague nomes, CPFs e endereços antes de colar. A análise funciona do mesmo jeito, e o texto não fica guardado.</p>
               <div className="acoes">
-                <button id="btAnalisar" className="btn destaque grande" onClick={analisar} disabled={lendo || !!extraindo}>{lendo ? "Lendo…" : "Analisar contrato"}</button>
+                <button id="btAnalisar" className="btn destaque grande magnetico" onClick={analisar} disabled={lendo || !!extraindo}>{lendo ? "Lendo…" : "Analisar contrato"}</button>
                 <button id="btExemplo" className="btn contorno grande" onClick={() => setCampo(EXEMPLO)}>Usar o exemplo</button>
                 <button id="btCancelar" className="btn texto" onClick={() => { setEditando(false); setStatus(null); }}>Cancelar</button>
               </div>
-              {pedirConta && (
-                <div className="precisa" id="entrarAqui">
-                  <div className="aviso info">Crie uma conta grátis para analisar. A primeira análise sai por nossa conta.</div>
-                  <div className="linha-botoes">
-                    <Link className="btn primario" to="/criar-conta/?voltar=%2Fapp%2F">Criar conta grátis</Link>
-                    <Link className="btn contorno" to="/entrar/?voltar=%2Fapp%2F">Já tenho conta</Link>
-                  </div>
+              <Modal id="entrarAqui" aberto={pedirConta} aoFechar={() => setPedirConta(false)} titulo="Falta só criar sua conta">
+                <p>A primeira análise é grátis e não pede cartão. O texto que você colou fica guardado aqui até você voltar.</p>
+                <div className="modal-acoes">
+                  <Link className="btn contorno" to="/entrar/?voltar=%2Fapp%2F">Já tenho conta</Link>
+                  <Link className="btn destaque" to="/criar-conta/?voltar=%2Fapp%2F">Criar conta grátis</Link>
                 </div>
-              )}
+              </Modal>
             </>
           )}
           <Aviso id="status" aviso={status} role="status" />

@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useSessao } from "../sessao.jsx";
 import { Aviso, CampoSenha, useOcupado, useTitulo } from "../ui.jsx";
 import { api, comVoltar, dataBR, preco } from "../lib.js";
+import { Modal, useToast } from "../efeitos.jsx";
 
 const VOLTA_PAGAMENTO = {
   aprovado: { tipo: "ok", msg: "Pagamento aprovado. Suas análises entram no saldo em alguns segundos." },
@@ -26,6 +27,8 @@ export default function Conta() {
   const [excluida, setExcluida] = useState(false);
   const [ocupado, rodar] = useOcupado();
   const [qual, setQual] = useState("");
+  const [confirmaCancelar, setConfirmaCancelar] = useState(false);
+  const toast = useToast();
   const vai = (nome, fn) => { setQual(nome); return rodar(fn); };
 
   useEffect(() => { if (u === null && !excluida) navegar(comVoltar("/entrar/", "/conta/"), { replace: true }); }, [u, excluida, navegar]);
@@ -56,13 +59,13 @@ export default function Conta() {
 
   async function reenviar() {
     try { const d = await vai("reenviar", () => api("/api/reenviar-confirmacao", {}));
-      setGeral({ tipo: "ok", msg: <>Link enviado. Confira sua caixa de entrada e o spam.{d.linkDev && <> Modo de teste: <a href={d.linkDev}>abrir o link</a></>}</> }); }
+      if (d.linkDev) setGeral({ tipo: "ok", msg: <>Link enviado. Modo de teste: <a href={d.linkDev}>abrir o link</a></> });
+      else toast({ msg: "Link enviado. Confira sua caixa de entrada e o spam." }); }
     catch (e) { setGeral({ tipo: "erro", msg: e.message }); }
   }
   async function cancelar() {
-    if (!confirm("Cancelar o plano mensal? As análises que já estão no seu saldo continuam valendo.")) return;
-    try { setUsuario(await vai("cancelar", () => api("/api/pagamento/cancelar-assinatura", {}))); setGeral({ tipo: "ok", msg: "Plano mensal cancelado. Nenhuma nova cobrança será feita." }); }
-    catch (e) { setGeral({ tipo: "erro", msg: e.message }); }
+    try { setUsuario(await vai("cancelar", () => api("/api/pagamento/cancelar-assinatura", {}))); setConfirmaCancelar(false); toast({ msg: "Plano mensal cancelado. Nenhuma nova cobrança será feita." }); }
+    catch (e) { setConfirmaCancelar(false); toast({ tipo: "erro", msg: e.message }); }
   }
   async function sair() {
     await api("/api/sair", {}).catch(() => {});
@@ -109,16 +112,24 @@ export default function Conta() {
         {u.assinatura === "ativa" ? <>
           <p><span className="selo ok">Ativo</span></p>
           <p className="mais-espaco">A cada cobrança entram {porMes} análises no seu saldo. As que sobram continuam valendo.</p>
-          <div className="linha-botoes"><button className="btn contorno" id="btCancelar" onClick={cancelar} disabled={ocupadoCom("cancelar")}>{ocupadoCom("cancelar") ? "Cancelando…" : "Cancelar plano mensal"}</button></div>
+          <div className="linha-botoes"><button className="btn contorno" id="btCancelar" onClick={() => setConfirmaCancelar(true)}>Cancelar plano mensal</button></div>
         </> : u.assinatura === "pendente" ? <>
           <p><span className="selo neutro">Aguardando confirmação</span></p>
           <p className="mais-espaco">O Mercado Pago ainda está processando a primeira cobrança.</p>
-          <div className="linha-botoes"><button className="btn contorno" id="btCancelar" onClick={cancelar} disabled={ocupadoCom("cancelar")}>Cancelar</button></div>
+          <div className="linha-botoes"><button className="btn contorno" id="btCancelar" onClick={() => setConfirmaCancelar(true)}>Cancelar</button></div>
         </> : <>
           <p className="fraco">Você não tem plano mensal.</p>
           <div className="linha-botoes"><Link className="btn contorno" to="/precos/">Ver planos</Link></div>
         </>}
       </Bloco>
+
+      <Modal id="modalCancelar" aberto={confirmaCancelar} aoFechar={() => setConfirmaCancelar(false)} titulo="Cancelar o plano mensal?">
+        <p>Nenhuma nova cobrança será feita. As análises que já estão no seu saldo continuam valendo, sem prazo.</p>
+        <div className="modal-acoes">
+          <button className="btn contorno" onClick={() => setConfirmaCancelar(false)}>Manter o plano</button>
+          <button className="btn perigo" id="btConfirmaCancelar" onClick={cancelar} disabled={ocupadoCom("cancelar")}>{ocupadoCom("cancelar") ? "Cancelando…" : "Cancelar plano"}</button>
+        </div>
+      </Modal>
 
       <Bloco titulo="Compras" texto="Recibos e notas ficam no e-mail do Mercado Pago.">
         <div className="tabela" id="compras">

@@ -16,7 +16,7 @@ const DUVIDAS = [
 ];
 
 function Plano({ id, icone, nome, para, valor, unidade, detalhe, economia, botao, destaque, usuario, comprar, ocupado }) {
-  const classe = "btn grande cheio " + (destaque ? "destaque" : "contorno");
+  const classe = "btn grande cheio " + (destaque ? "destaque magnetico" : "contorno");
   return (
     <div className={"op plano" + (destaque ? " aceso" : "")}>
       <div className="op-nome"><Icone nome={icone} /><div><h3>{nome}</h3><p className="para">{para}</p></div></div>

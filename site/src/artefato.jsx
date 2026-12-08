@@ -7,6 +7,7 @@ import { MemoryRouter } from "react-router-dom";
 import "./estilo.css";
 import { Sessao } from "./sessao.jsx";
 import { Topo } from "./ui.jsx";
+import { Dicas, Toasts } from "./efeitos.jsx";
 import Analisar from "./paginas/Analisar.jsx";
 import { analisar, lerJSON, MAX_CARACTERES } from "../../src/analise.js";
 
@@ -30,7 +31,7 @@ window.LupaLocal = {
 createRoot(document.getElementById("raiz")).render(
   <StrictMode>
     <MemoryRouter initialEntries={["/app/"]}>
-      <Sessao local><Topo /><Analisar /></Sessao>
+      <Sessao local><Toasts><Topo /><Analisar /><Dicas /></Toasts></Sessao>
     </MemoryRouter>
   </StrictMode>
 );

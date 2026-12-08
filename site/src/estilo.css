@@ -401,3 +401,56 @@ main>.secao:last-child{padding-bottom:clamp(64px,9vw,112px)}
   .folha .texto{font-size:16px;line-height:1.75}
   .entradas .btn{padding-inline:10px}
 }
+
+/* ---------- transição com máscara entre páginas ---------- */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){z-index:2}
+
+/* ---------- botão magnético ---------- */
+.magnetico{transition:transform .35s cubic-bezier(.2,.8,.2,1),background .2s,border-color .2s,color .2s;will-change:transform}
+
+/* ---------- tooltip ---------- */
+.dica-flutuante{position:fixed;z-index:60;transform:translate(-50%,-100%);max-width:min(280px,calc(100vw - 24px));padding:9px 12px;border-radius:9px;background:#f4f1e8;color:#16130b;font:500 14px/1.4 var(--letra);box-shadow:0 10px 30px rgba(0,0,0,.45);pointer-events:none;animation:dica-entra .16s ease-out}
+.dica-flutuante::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:2px}
+.dica-flutuante.embaixo{transform:translate(-50%,0)}
+.dica-flutuante.embaixo::after{bottom:auto;top:-5px}
+@keyframes dica-entra{from{opacity:0;margin-top:4px}}
+[data-dica]{cursor:help}
+.folha mark[data-dica]{cursor:pointer}
+
+/* ---------- toast ---------- */
+.toasts{position:fixed;z-index:70;right:20px;bottom:20px;display:grid;gap:10px;width:min(380px,calc(100vw - 32px));pointer-events:none}
+@media(max-width:600px){.toasts{right:16px;left:16px;bottom:16px;width:auto}}
+.toast{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:start;gap:12px;padding:14px 12px 16px 16px;border-radius:14px;background:#1d212c;border:1px solid var(--linha2);box-shadow:0 18px 40px rgba(0,0,0,.5);overflow:hidden;pointer-events:auto;animation:toast-entra .38s cubic-bezier(.2,.9,.25,1.15)}
+.toast p{font-size:15px;line-height:1.45;color:var(--texto);padding-top:1px}
+.toast-marca{width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--ok);box-shadow:0 0 0 4px rgba(95,208,138,.15)}
+.toast.erro .toast-marca{background:var(--alto);box-shadow:0 0 0 4px rgba(255,122,107,.15)}
+.toast.info .toast-marca{background:var(--luz);box-shadow:0 0 0 4px rgba(242,193,78,.15)}
+.toast-fechar{border:0;background:none;color:var(--fraco);font-size:22px;line-height:1;width:30px;height:30px;border-radius:8px;cursor:pointer;margin:-4px -2px 0 0}
+.toast-fechar:hover{color:var(--texto);background:rgba(255,255,255,.06)}
+.toast-tempo{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--luz);opacity:.55;transform-origin:left;animation:toast-tempo linear forwards}
+.toast.erro .toast-tempo{background:var(--alto)}
+.toast.saindo{animation:toast-sai .26s ease-in forwards}
+@keyframes toast-entra{from{opacity:0;transform:translateY(16px) scale(.96)}}
+@keyframes toast-sai{to{opacity:0;transform:translateX(30px)}}
+@keyframes toast-tempo{to{transform:scaleX(0)}}
+
+/* ---------- modal ---------- */
+.modal{padding:0;border:0;background:none;color:inherit;max-width:min(460px,calc(100vw - 32px));width:100%;overflow:visible}
+.modal::backdrop{background:rgba(6,7,10,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal[open]{animation:modal-entra .32s cubic-bezier(.2,.9,.25,1.1)}
+.modal[open]::backdrop{animation:fundo-entra .3s ease-out}
+.modal-caixa{position:relative;display:grid;gap:14px;padding:28px 26px 24px;border-radius:18px;background:var(--placa);border:1px solid var(--linha2);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.modal-caixa::before{content:"";position:absolute;inset:0 0 auto;height:3px;border-radius:18px 18px 0 0;background:linear-gradient(90deg,transparent,var(--luz),transparent);opacity:.8}
+.modal h2{font-size:25px;padding-right:30px}
+.modal p{color:var(--suave);font-size:16px;line-height:1.6}
+.modal-acoes{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:6px}
+@media(max-width:480px){.modal-acoes .btn{flex:1 1 100%}.modal-acoes{flex-direction:column-reverse}}
+.modal-fechar{position:absolute;top:14px;right:14px;border:0;background:none;color:var(--fraco);font-size:26px;line-height:1;width:36px;height:36px;border-radius:10px;cursor:pointer}
+.modal-fechar:hover{color:var(--texto);background:rgba(255,255,255,.06)}
+@keyframes modal-entra{from{opacity:0;transform:translateY(18px) scale(.95)}}
+@keyframes fundo-entra{from{opacity:0}}
+
+/* ---------- texto embaralhado (carregamento) ---------- */
+.embaralhado .simbolo{color:var(--luz);opacity:.75}
+.veredito.esq .nivel{color:var(--suave);font-size:clamp(19px,2.4vw,24px);min-height:1.3em}

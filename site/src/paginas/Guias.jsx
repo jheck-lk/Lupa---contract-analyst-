@@ -20,7 +20,7 @@ function Texto({ html }) {
   const navegar = useNavigate();
   function clique(e) {
     const a = e.target.closest("a[href^='/']");
-    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    if (e.defaultPrevented || !a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     e.preventDefault();
     navegar(a.getAttribute("href"));
   }

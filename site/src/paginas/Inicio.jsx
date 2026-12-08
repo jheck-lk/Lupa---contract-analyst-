@@ -42,7 +42,7 @@ export default function Inicio() {
             <h1>Leia o contrato antes de assinar.</h1>
             <p className="sub">Cole o texto. A Lupa acende as cláusulas que podem te prejudicar, explica em português simples e diz o que pedir para mudar.</p>
             <div className="botoes">
-              <Link className="btn destaque grande" to={comecar}>Analisar um contrato grátis</Link>
+              <Link className="btn destaque grande magnetico" to={comecar}>Analisar um contrato grátis</Link>
             </div>
             <p className="nota-preco" id="precoTexto">
               {p?.avulsa ? <>A primeira é grátis, sem cartão. Depois, {preco(p.avulsa.centavos)} por contrato. <Link to="/precos/">Ver preços</Link></> : "A primeira é grátis, sem cartão."}
@@ -92,7 +92,7 @@ export default function Inicio() {
       <section className="chamada">
         <div className="wrap">
           <div><h2>Vai assinar um contrato esta semana?</h2><p>Leia com a Lupa antes. A primeira análise é por nossa conta.</p></div>
-          <Link className="btn destaque grande" to={comecar}>Analisar um contrato grátis</Link>
+          <Link className="btn destaque grande magnetico" to={comecar}>Analisar um contrato grátis</Link>
         </div>
       </section>
     </main>

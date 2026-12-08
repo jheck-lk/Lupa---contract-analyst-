@@ -1,58 +1,79 @@
 # Lupa de contratos
 
-Cole um contrato e a Lupa grifa as cláusulas que podem prejudicar quem assina, explicando em linguagem simples o que pedir para mudar.
+Cole um contrato e a Lupa marca as cláusulas que podem prejudicar quem assina, explica cada uma em português simples e diz o que pedir para mudar. Feita para MEIs e pequenas empresas que assinam contrato sem ter advogado.
 
-## Como funciona
+**Situação:** código pronto e testado; ainda não publicado. Falta configurar as contas (Cloudflare, Google, Resend, Mercado Pago) e revisar os textos legais. Veja [Antes de lançar](#antes-de-lançar).
 
-- **Páginas** (`public/`): início, ferramenta (`app/`), preços, entrar, criar conta, esqueci a senha, nova senha, confirmar e-mail, minha conta, contato, termos, privacidade e página de erro 404. Cabeçalho e rodapé vêm de `public/js/comum.js`; cores, letras e componentes, de `public/estilo.css`.
-- **Contas** (`src/senha.js`, `src/sessao.js`): e-mail e senha (senha guardada com PBKDF2, nunca em texto) ou Google. A análise grátis só libera depois de confirmar o e-mail. Uma conta por e-mail (no Gmail, pontos e "+algo" não criam outra conta). Trocar a senha encerra as outras sessões. A pessoa exclui a própria conta em Minha conta.
-- **E-mails** (`src/email.js`): confirmação e nova senha pelo Resend (grátis até 3.000 por mês).
-- **Pagamento** (`src/pagamento.js`, preços em `src/produtos.js`): Mercado Pago. Avulsa e pacote por Pix, cartão ou boleto; plano mensal no cartão, cancelável em Minha conta. Os créditos só entram depois que o servidor confere o pagamento direto na API do Mercado Pago, e cada pagamento só conta uma vez.
-- **Servidor** (`src/`, um Cloudflare Worker): faz o login, controla os créditos, confere o anti-robô e chama a IA. A chave da IA fica só aqui.
-- **Leitura por partes** (`src/analise.js`): o contrato é cortado em partes de ~1 página, sempre entre cláusulas, e as partes são lidas ao mesmo tempo por um modelo pequeno. Uma checagem final lê o contrato inteiro procurando o que costuma escapar (foro, arbitragem, assinatura eletrônica, anexos, reajuste, vínculo de emprego, remissão errada). No fim, os resultados são juntados sem repetidos.
-- **Cobrança**: a primeira análise de cada conta é grátis e mostra só os 3 pontos mais graves; os outros nunca saem do servidor. Se a análise falhar, o crédito volta.
-- **LGPD**: o texto do contrato e a análise **não são salvos** nem escritos em log. O banco guarda só a conta (nome, e-mail, senha embaralhada, créditos), as compras e os registros de acesso (data, hora, IP), apagados sozinhos depois de 6 meses.
+## O que tem
 
-## Publicar no Cloudflare (grátis, funciona com repositório privado)
+| Parte | Onde | O que faz |
+|---|---|---|
+| Site | `public/` | Início com a lupa interativa, análise, preços, quem somos, contato, termos, privacidade e 404 |
+| Contas | `src/senha.js`, `src/sessao.js` | E-mail e senha ou Google, confirmação de e-mail, esqueci a senha, trocar senha, excluir conta |
+| Análise | `src/analise.js`, `src/ia.js` | Lê o contrato em partes ao mesmo tempo, faz uma checagem final no texto inteiro e junta sem repetir |
+| Cobrança | `src/worker.js` | Créditos, análise grátis e devolução quando a análise falha, tudo no servidor |
+| Pagamento | `src/pagamento.js`, `src/produtos.js` | Mercado Pago: avulsa, pacote e plano mensal |
+| E-mails | `src/email.js` | Confirmação e nova senha pelo Resend |
+| Banco | `migrations/` | Contas, compras, links de e-mail e registros de acesso |
+| Visual | `public/estilo.css`, `public/icones.svg`, `public/js/comum.js` | Cores, letras, ícones próprios, cabeçalho e rodapé |
 
-Dá para fazer tudo pelo navegador do celular.
+### Regras que o código garante
 
-1. **Crie uma conta** em dash.cloudflare.com.
-2. **Crie o banco de dados**: menu *Storage & Databases* → *D1* → *Create* → nome `lupa`. Copie o **Database ID**.
-3. **Cole o ID** no arquivo `wrangler.toml` do GitHub, no lugar de `COLE_AQUI_O_ID_DO_BANCO` (abra o arquivo no GitHub, toque no lápis, cole e salve).
-4. **Conecte o GitHub**: *Workers & Pages* → *Create* → *Import a repository* → escolha este repositório. Em *Deploy command* coloque `npm run deploy`. Salve e espere publicar.
-5. **Crie os segredos**: no Worker `lupa` → *Settings* → *Variables and Secrets* → *Add* → tipo **Secret**:
-   - `SESSAO_SEGREDO`: um texto comprido e aleatório (uns 40 caracteres).
-   - `ANTHROPIC_CHAVE` (API do Claude) e/ou `GEMINI_CHAVE` (API do Gemini **com faturamento ativado**: no plano grátis o Google usa os dados enviados). Escolha o principal em `IA_PROVEDOR` no `wrangler.toml` e, se quiser, o outro em `IA_RESERVA`, usado quando o principal falhar.
-6. **Login com Google**: em console.cloud.google.com → *APIs e serviços* → *Credenciais* → *Criar ID do cliente OAuth* → tipo *Aplicativo da Web* → em *Origens JavaScript autorizadas* coloque o endereço do seu Worker (ex.: `https://lupa.SEU-USUARIO.workers.dev`). Copie o **ID do cliente** para `GOOGLE_CLIENT_ID` no `wrangler.toml`.
-7. **Anti-robô (Turnstile)**: no painel da Cloudflare → *Turnstile* → *Add widget* → coloque o mesmo endereço. Copie a **Site Key** para `TURNSTILE_SITE_KEY` no `wrangler.toml` e crie o segredo `TURNSTILE_SEGREDO` com a **Secret Key**.
+- **O contrato nunca é salvo** nem escrito em log. É lido, analisado e descartado.
+- **Créditos só no servidor.** Na análise grátis, os pontos escondidos nem chegam ao navegador.
+- **Pagamento conferido na fonte.** Cada aviso do Mercado Pago é checado direto na API dele, e cada pagamento só conta uma vez.
+- **Uma análise grátis por pessoa.** Precisa confirmar o e-mail, e no Gmail pontos e "+algo" não criam outra conta.
+- **LGPD.** A pessoa exclui a própria conta. Registros de acesso são apagados sozinhos depois de 6 meses. Compras ficam pelo prazo fiscal, sem ligação com quem comprou.
 
-8. **E-mails (Resend)**: crie conta em resend.com, verifique seu domínio e crie uma API Key. Crie o segredo `RESEND_CHAVE` e preencha `EMAIL_REMETENTE` no `wrangler.toml` (ex.: `Lupa de contratos <nao-responda@seudominio.com.br>`). Sem isso, o site funciona, mas só quem entra com Google consegue usar a análise grátis.
-9. **Pagamento (Mercado Pago)**: precisa de conta de pessoa maior de idade ou de CNPJ. Em mercadopago.com.br/developers → *Suas integrações* → *Criar aplicação*. **Primeiro use as credenciais de teste**: crie o segredo `MP_ACESSO` com o *Access Token* de teste e compre com os cartões de teste do Mercado Pago. Em *Webhooks*, coloque `https://SEU-ENDERECO/api/webhooks/mercadopago`, marque *Pagamentos* e *Planos e assinaturas*, e crie o segredo `MP_WEBHOOK_SEGREDO` com a *assinatura secreta*. Depois de testar tudo, troque para o Access Token de produção.
+### Preços
 
-O ID do cliente do Google e a Site Key do Turnstile são públicos, por isso ficam no `wrangler.toml`. As chaves secretas ficam **só** no painel, nunca no código.
+Ficam em `src/produtos.js`; o site todo acompanha. Hoje: análise avulsa R$ 19,90, pacote com 5 por R$ 69,90 e plano mensal de R$ 39,90 com 5 análises. São um chute inicial: ajuste depois das primeiras vendas.
 
-## Versão de teste dentro do Claude (sem custo de API)
+## Rodar no computador
 
-Enquanto não há chave de API, os testes manuais rodam numa versão da Lupa publicada como artefato no Claude: a análise usa o Claude da conta de quem abre, sem servidor, login ou créditos.
+```
+npm install
+cp .dev.vars.example .dev.vars
+npm run dev        # http://localhost:8787, com login de teste e IA de mentira (não gasta nada)
+npm test           # testes da análise, das senhas e do pagamento
+```
+
+No computador, nenhum e-mail é enviado: os links de confirmação e de nova senha aparecem na própria tela.
+
+## Versão de teste dentro do Claude
+
+Para testar com contratos reais sem pagar API, há uma versão da página de análise que roda como artefato no Claude, usando o Claude da conta de quem abre.
 
 ```
 node scripts/artefato.mjs   # gera dist/lupa-artefato.html
 ```
 
-Antes de colar contratos de verdade, confira em claude.ai, nas configurações de privacidade, se o uso das conversas para melhorar os modelos está desligado, e peça para apagarem nomes, CPFs e endereços.
+Antes de colar contratos de verdade, desligue em claude.ai, nas configurações de privacidade, o uso das conversas para melhorar os modelos, e peça para apagarem nomes, CPFs e endereços.
 
-## Rodar no computador (para programar)
+## Publicar (Cloudflare, plano grátis)
 
-```
-npm install
-cp .dev.vars.example .dev.vars
-npm run dev        # abre em http://localhost:8787, com login de teste e IA falsa
-npm test           # testes da leitura por partes, senhas e pagamento
-```
+Dá para fazer tudo pelo navegador do celular. As chaves secretas vão **só** no painel da Cloudflare, nunca no código.
 
-No computador, o e-mail não é enviado: o link de confirmação e o de nova senha aparecem na própria tela.
+1. **Conta:** crie em dash.cloudflare.com.
+2. **Banco:** *Storage & Databases* → *D1* → *Create*, nome `lupa`. Copie o **Database ID** para `database_id` no `wrangler.toml`.
+3. **GitHub:** *Workers & Pages* → *Create* → *Import a repository* → este repositório. Em *Deploy command*, `npm run deploy`.
+4. **Segredos:** no Worker `lupa` → *Settings* → *Variables and Secrets* → *Add* → tipo **Secret**:
+   - `SESSAO_SEGREDO`: texto aleatório com uns 40 caracteres.
+   - `ANTHROPIC_CHAVE` e/ou `GEMINI_CHAVE`. O Gemini só **com faturamento ativado**: no plano grátis o Google usa os dados enviados. Escolha o principal em `IA_PROVEDOR` e, se quiser, o reserva em `IA_RESERVA`.
+5. **Login com Google:** console.cloud.google.com → *APIs e serviços* → *Credenciais* → *ID do cliente OAuth* → *Aplicativo da Web*. Em *Origens JavaScript autorizadas*, o endereço do site. Copie o ID para `GOOGLE_CLIENT_ID` no `wrangler.toml`.
+6. **Anti-robô:** painel da Cloudflare → *Turnstile* → *Add widget* com o endereço do site. **Site Key** em `TURNSTILE_SITE_KEY` no `wrangler.toml`; **Secret Key** no segredo `TURNSTILE_SEGREDO`.
+7. **E-mails:** conta em resend.com (grátis até 3.000 por mês), domínio verificado e API Key no segredo `RESEND_CHAVE`. Preencha `EMAIL_REMETENTE` no `wrangler.toml`. Sem isso, só quem entra com Google consegue usar a análise grátis.
+8. **Pagamento:** mercadopago.com.br/developers → *Suas integrações* → *Criar aplicação*. Precisa de conta de pessoa maior de idade ou de CNPJ.
+   - Comece com o **Access Token de teste** no segredo `MP_ACESSO` e compre com os cartões de teste.
+   - Em *Webhooks*: `https://SEU-ENDERECO/api/webhooks/mercadopago`, marcando *Pagamentos* e *Planos e assinaturas*. A assinatura secreta vai no segredo `MP_WEBHOOK_SEGREDO`.
+   - Depois de testar, troque para o Access Token de produção.
 
 ## Antes de lançar
 
-Veja a lista "Antes de lançar" na nota *Termos e LGPD*: empresa aberta, provedor de IA que não treina com os dados, e-mail de privacidade, dados da empresa no rodapé (hoje entre colchetes) e revisão dos Termos e da Política por um advogado. Também: confirmar os preços em `src/produtos.js` (hoje provisórios) e testar o pagamento no modo de teste do Mercado Pago.
+- [ ] Empresa aberta (ou responsável maior de idade) para receber pelo Mercado Pago.
+- [ ] Dados da empresa no lugar dos colchetes: rodapé, Termos, Privacidade, Contato e Quem somos.
+- [ ] Texto "Quem está por trás" em `public/sobre/index.html`.
+- [ ] Termos de Uso e Política de Privacidade revisados por um advogado.
+- [ ] Chave de IA de um plano que não treina com os dados enviados.
+- [ ] Pagamento testado de ponta a ponta no modo de teste do Mercado Pago, incluindo o plano mensal e o cancelamento.
+- [ ] Preços confirmados em `src/produtos.js`.

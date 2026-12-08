@@ -31,7 +31,7 @@ function mpFalso(respostas) {
 
 test("pagamento aprovado libera os créditos uma vez só", async () => {
   const env = { MP_ACESSO: "TEST", DB: bancoFalso() };
-  mpFalso({ "/v1/payments/55": { id: 55, status: "approved", transaction_amount: 49.9, external_reference: "compra:7:pacote" } });
+  mpFalso({ "/v1/payments/55": { id: 55, status: "approved", transaction_amount: 69.9, external_reference: "compra:7:pacote" } });
   assert.deepEqual(await processarNotificacao(env, "payment", "55"), { creditado: 5 });
   assert.deepEqual(await processarNotificacao(env, "payment", "55"), { repetido: true }); // aviso repetido
   assert.equal(env.DB.usuarios[7].creditos, 5);
@@ -40,8 +40,8 @@ test("pagamento aprovado libera os créditos uma vez só", async () => {
 test("pagamento pendente, recusado ou com valor menor não libera nada", async () => {
   const env = { MP_ACESSO: "TEST", DB: bancoFalso() };
   mpFalso({
-    "/v1/payments/1": { id: 1, status: "pending", transaction_amount: 14.9, external_reference: "compra:7:avulsa" },
-    "/v1/payments/2": { id: 2, status: "rejected", transaction_amount: 14.9, external_reference: "compra:7:avulsa" },
+    "/v1/payments/1": { id: 1, status: "pending", transaction_amount: 19.9, external_reference: "compra:7:avulsa" },
+    "/v1/payments/2": { id: 2, status: "rejected", transaction_amount: 19.9, external_reference: "compra:7:avulsa" },
     "/v1/payments/3": { id: 3, status: "approved", transaction_amount: 1, external_reference: "compra:7:pacote" },
     "/v1/payments/4": { id: 4, status: "approved", transaction_amount: 14.9, external_reference: "outra-coisa" }
   });
@@ -49,7 +49,7 @@ test("pagamento pendente, recusado ou com valor menor não libera nada", async (
   assert.equal(env.DB.usuarios[7].creditos, 0);
 });
 
-test("assinatura: status atualizado e cada cobrança mensal libera 10 análises", async () => {
+test("assinatura: status atualizado e cada cobrança mensal libera as análises do plano", async () => {
   const env = { MP_ACESSO: "TEST", DB: bancoFalso() };
   mpFalso({
     "/preapproval/pre1": { id: "pre1", status: "authorized", external_reference: "assinatura:7" },
@@ -57,9 +57,9 @@ test("assinatura: status atualizado e cada cobrança mensal libera 10 análises"
   });
   await processarNotificacao(env, "subscription_preapproval", "pre1");
   assert.equal(env.DB.usuarios[7].assinatura_status, "authorized");
-  assert.deepEqual(await processarNotificacao(env, "subscription_authorized_payment", "900"), { creditado: 10 });
+  assert.deepEqual(await processarNotificacao(env, "subscription_authorized_payment", "900"), { creditado: 5 });
   assert.deepEqual(await processarNotificacao(env, "subscription_authorized_payment", "900"), { repetido: true });
-  assert.equal(env.DB.usuarios[7].creditos, 10);
+  assert.equal(env.DB.usuarios[7].creditos, 5);
 });
 
 test("notificação com assinatura secreta errada é recusada", async () => {

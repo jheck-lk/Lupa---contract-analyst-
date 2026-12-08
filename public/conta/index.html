@@ -98,6 +98,7 @@ addEventListener("DOMContentLoaded", async () => {
     for (const espera of [3000, 6000, 12000]) setTimeout(async () => { const n = await eu(true); if (n) { u = n; mostrar(); } }, espera);
   }
 
+  const porMes = (await Lupa.config()).produtos?.mensal?.creditos || "as";
   function mostrar() {
     $("avisoEmail").hidden = u.emailConfirmado || !u.gratisDisponivel;
     $("emailConfirmar").textContent = u.email;
@@ -105,7 +106,7 @@ addEventListener("DOMContentLoaded", async () => {
     $("saldoTexto").textContent = u.creditos === 1 ? "análise completa" : "análises completas";
     $("saldoGratis").textContent = u.gratisDisponivel ? (u.emailConfirmado ? "Mais a sua análise grátis, ainda não usada." : "Mais a sua análise grátis, liberada depois de confirmar o e-mail.") : "Sua análise grátis já foi usada.";
     $("assinatura").innerHTML = u.assinatura === "ativa"
-      ? `<p><span class="selo azul">Ativo</span></p><p style="margin-top:10px">A cada cobrança entram 10 análises no seu saldo. As que sobram continuam valendo.</p><div class="linha-botoes"><button class="btn" id="btCancelar">Cancelar plano mensal</button></div>`
+      ? `<p><span class="selo azul">Ativo</span></p><p style="margin-top:10px">A cada cobrança entram ${porMes} análises no seu saldo. As que sobram continuam valendo.</p><div class="linha-botoes"><button class="btn" id="btCancelar">Cancelar plano mensal</button></div>`
       : u.assinatura === "pendente"
       ? `<p><span class="selo neutro">Aguardando confirmação</span></p><p style="margin-top:10px">O Mercado Pago ainda está processando a primeira cobrança.</p><div class="linha-botoes"><button class="btn" id="btCancelar">Cancelar</button></div>`
       : `<p class="fraco">Você não tem plano mensal.</p><div class="linha-botoes"><a class="btn" href="/precos/">Ver planos</a></div>`;

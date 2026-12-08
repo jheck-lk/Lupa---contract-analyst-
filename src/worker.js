@@ -365,7 +365,9 @@ async function rotaAnalisar(request, env, ctx, url, uid) {
   } catch (e) {
     await devolver();
     if (e.code === "rate_limited") return erro(429, "ocupado", "Muitos pedidos agora. Tente de novo em alguns minutos. Nada foi cobrado.");
-    return erro(502, "ia", "Não deu para analisar agora. Tente de novo. Nada foi cobrado.");
+    // Mostra o motivo só quando é uma mensagem nossa (sem pedaço do contrato), para dar para corrigir.
+    const motivo = /^(A IA recusou|O Gemini recusou|Falta|Faltam|IA_PROVEDOR)/.test(e?.message || "") ? e.message : "a resposta da IA veio num formato inesperado.";
+    return erro(502, "ia", `Não deu para analisar agora. Tente de novo. Nada foi cobrado. (Motivo: ${motivo})`);
   }
 
   // Se alguma leitura falhou, a análise pode estar incompleta: não cobra.

@@ -92,7 +92,9 @@ async function perguntarCompativel(env, prompt) {
       await espera(pede > 0 && pede <= 30 ? pede * 1000 + 500 : 5000 * 2 ** tentativa); continue;
     }
     if (r.status === 429) throw erroCom("rate_limited", "Muitos pedidos agora.");
-    throw new Error("A IA recusou o pedido (erro " + r.status + ").");
+    // Só o código do erro (ex.: invalid_api_key, model_not_found), nunca o texto da resposta.
+    const motivo = await r.json().then(d => d?.error?.code || d?.error?.type, () => "");
+    throw new Error("A IA recusou o pedido (erro " + r.status + (/^[a-z_]{3,40}$/.test(motivo || "") ? ", " + motivo : "") + ").");
   }
 }
 

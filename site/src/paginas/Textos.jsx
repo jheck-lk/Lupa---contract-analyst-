@@ -22,7 +22,7 @@ export function Sobre() {
   <h2>Como cuidamos do que você envia</h2>
   <ul>
     <li>O texto do contrato é lido, analisado e descartado. Não guardamos o contrato nem o resultado.</li>
-    <li>Usamos serviços de IA pagos, que não usam o que você envia para treinar os modelos deles.</li>
+    <li>Usamos serviços de IA que não usam o que você envia para treinar os modelos deles.</li>
     <li>Você exclui sua conta quando quiser, em Minha conta, sem precisar pedir.</li>
     <li>O pagamento é feito no Mercado Pago. A Lupa não vê nem guarda os dados do seu cartão.</li>
   </ul>

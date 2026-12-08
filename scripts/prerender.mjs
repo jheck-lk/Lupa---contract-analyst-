@@ -1,6 +1,6 @@
 // Depois do vite build: grava uma versão pronta (HTML com o texto) de cada guia, para o
 // Google ler sem rodar JavaScript. O React assume a página quando carrega.
-// Com SITE_URL definido (ex.: https://lupa.contratos.workers.dev), grava também o sitemap.
+// Grava também o sitemap; SITE_URL troca o endereço (ex.: quando tiver domínio próprio).
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { GUIAS, htmlDoGuia, htmlDaLista, TITULO_LISTA, DESCRICAO_LISTA } from "../site/src/guias.js";
 
@@ -20,7 +20,7 @@ function gravar(caminho, titulo, descricao, html) {
 gravar("/guias/", TITULO_LISTA, DESCRICAO_LISTA, htmlDaLista());
 for (const g of GUIAS) gravar(`/guias/${g.slug}/`, g.titulo, g.descricao, htmlDoGuia(g));
 
-const site = (process.env.SITE_URL || "").replace(/\/+$/, "");
+const site = (process.env.SITE_URL || "https://lupa.lupacontratos.workers.dev").replace(/\/+$/, "");
 const caminhos = ["/", "/precos/", "/app/", "/sobre/", "/guias/", ...GUIAS.map(g => `/guias/${g.slug}/`)];
 writeFileSync("build/robots.txt", "User-agent: *\nDisallow: /api/\nDisallow: /conta/\n" + (site ? `Sitemap: ${site}/sitemap.xml\n` : ""));
 if (site) writeFileSync("build/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${caminhos.map(c => `<url><loc>${site}${c}</loc></url>`).join("\n")}\n</urlset>\n`);

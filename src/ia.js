@@ -8,7 +8,7 @@
 //  - "compativel": qualquer serviço no formato da OpenAI (/chat/completions), como
 //    intermediários que cobram em real. Configure IA_URL (endereço base, terminando em /v1)
 //    e IA_MODELO nas variáveis e a chave no segredo IA_CHAVE. Antes de usar, confirme que o
-//    serviço não guarda nem usa os contratos.
+//    serviço não guarda nem usa os contratos. Ex.: Groq, IA_URL "https://api.groq.com/openai/v1".
 // IA_PROVEDOR escolhe o principal; IA_RESERVA (opcional) é usado se o principal falhar.
 import { lerJSON } from "./analise.js";
 
@@ -35,7 +35,8 @@ export function criarIA(env) {
   if (!principal) throw new Error(`IA_PROVEDOR desconhecido: ${provedor}`);
   const reserva = env.IA_RESERVA && env.IA_RESERVA !== provedor ? motores[env.IA_RESERVA] : null;
   const perguntar = reserva ? async p => { try { return await principal(p); } catch { return reserva(p); } } : principal;
-  return { perguntar, simultaneas: 4 };
+  // Planos grátis (como o do Groq) têm limite de tokens por minuto: IA_SIMULTANEAS menor evita recusas.
+  return { perguntar, simultaneas: Number(env.IA_SIMULTANEAS) || 4 };
 }
 
 async function perguntarGemini(env, prompt) {
@@ -86,7 +87,10 @@ async function perguntarCompativel(env, prompt) {
       body: JSON.stringify({ model: env.IA_MODELO, max_tokens: 4000, messages: [{ role: "user", content: prompt }] })
     });
     if (r.ok) { const d = await r.json(); return lerJSON(d.choices?.[0]?.message?.content || ""); }
-    if ((r.status === 429 || r.status === 502 || r.status === 503) && tentativa < 2) { await espera(5000 * 2 ** tentativa); continue; }
+    if ((r.status === 429 || r.status === 502 || r.status === 503) && tentativa < 3) {
+      const pede = Number(r.headers.get("retry-after")); // segundos, quando o serviço informa
+      await espera(pede > 0 && pede <= 30 ? pede * 1000 + 500 : 5000 * 2 ** tentativa); continue;
+    }
     if (r.status === 429) throw erroCom("rate_limited", "Muitos pedidos agora.");
     throw new Error("A IA recusou o pedido (erro " + r.status + ").");
   }

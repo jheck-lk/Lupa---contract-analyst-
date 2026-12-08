@@ -42,7 +42,7 @@ export function Rodape() {
             <Link className="logo" to="/"><Marca /></Link>
             <p className="sobre-rodape">Leitura de contratos para quem não tem advogado na empresa. A Lupa ajuda a entender, mas não substitui um advogado.</p>
           </div>
-          <div><h4>Produto</h4><ul><li><Link to="/app/">Analisar contrato</Link></li><li><Link to="/precos/">Preços</Link></li><li><Link to="/#como">Como funciona</Link></li></ul></div>
+          <div><h4>Produto</h4><ul><li><Link to="/app/">Analisar contrato</Link></li><li><Link to="/precos/">Preços</Link></li><li><Link to="/#como">Como funciona</Link></li><li><Link to="/guias/">Guias de contrato</Link></li></ul></div>
           <div><h4>Conta</h4><ul><li><Link to="/entrar/">Entrar</Link></li><li><Link to="/criar-conta/">Criar conta</Link></li><li><Link to="/conta/">Minha conta</Link></li></ul></div>
           <div><h4>Ajuda</h4><ul><li><Link to="/sobre/">Quem somos</Link></li><li><Link to="/#duvidas">Dúvidas frequentes</Link></li><li><Link to="/contato/">Contato</Link></li><li><Link to="/termos/">Termos de Uso</Link></li><li><Link to="/privacidade/">Privacidade</Link></li></ul></div>
         </div>

@@ -345,3 +345,18 @@ mark.atencao{background:rgba(240,169,74,.2);box-shadow:inset 0 -2px 0 var(--aten
 /* Fora da luz o contrato fica todo apagado, inclusive os trechos perigosos. */
 .doc.apagado mark{background:none!important;box-shadow:none!important}
 main>.secao:last-child{padding-bottom:clamp(64px,9vw,112px)}
+
+/* ---------- guias ---------- */
+.guia .trilha-guia{font-size:14px;margin-bottom:14px}
+.guia .trilha-guia a{color:var(--fraco)!important;text-decoration:none}
+.guia .trilha-guia a:hover{color:var(--texto)!important}
+.guia strong{color:var(--texto);font-weight:600}
+.texto-longo .lista-guias{list-style:none;padding:0;margin-top:22px;display:grid;gap:10px}
+.lista-guias a{display:grid;gap:4px;padding:16px 18px;border:1px solid var(--linha);border-radius:var(--raioCaixa);background:var(--placa);text-decoration:none!important}
+.lista-guias a:hover{border-color:rgba(242,193,78,.45)}
+.lista-guias strong{font:600 18px/1.3 var(--titulo);color:var(--texto)}
+.lista-guias span{color:var(--fraco);font-size:15px;line-height:1.5}
+.chamada-guia{margin-top:48px;padding:24px;border:1px solid rgba(242,193,78,.35);border-radius:var(--raioCaixa);background:var(--luzSuave)}
+.texto-longo .chamada-guia h2{margin-top:0}
+.chamada-guia .btn{margin-top:6px}
+.texto-longo .aviso-guia{margin-top:24px;font-size:14px;color:var(--fraco)}

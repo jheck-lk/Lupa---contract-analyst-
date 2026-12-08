@@ -3,12 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build",
-    "dev": "vite build && wrangler d1 migrations apply lupa --local && wrangler dev",
+    "build": "vite build && node scripts/prerender.mjs",
+    "dev": "npm run build && wrangler d1 migrations apply lupa --local && wrangler dev",
     "dev:site": "vite",
     "test": "node --test test/*.test.js",
     "artefato": "node scripts/artefato.mjs",
-    "deploy": "vite build && wrangler d1 migrations apply lupa --remote && wrangler deploy"
+    "deploy": "npm run build && wrangler d1 migrations apply lupa --remote && wrangler deploy"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.1",

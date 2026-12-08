@@ -9,6 +9,7 @@ import Precos from "./paginas/Precos.jsx";
 import Analisar from "./paginas/Analisar.jsx";
 import { Entrar, CriarConta, RecuperarSenha, NovaSenha, ConfirmarEmail } from "./paginas/Acesso.jsx";
 import Conta from "./paginas/Conta.jsx";
+import { ListaGuias, Guia } from "./paginas/Guias.jsx";
 import { Sobre, Contato, Termos, Privacidade, NaoEncontrada } from "./paginas/Textos.jsx";
 
 // Ao trocar de página, volta ao topo; com #algo no endereço, rola até ele.
@@ -42,6 +43,8 @@ createRoot(document.getElementById("raiz")).render(
             <Route path="nova-senha" element={<NovaSenha />} />
             <Route path="confirmar-email" element={<ConfirmarEmail />} />
             <Route path="conta" element={<Conta />} />
+            <Route path="guias" element={<ListaGuias />} />
+            <Route path="guias/:slug" element={<Guia />} />
             <Route path="sobre" element={<Sobre />} />
             <Route path="contato" element={<Contato />} />
             <Route path="termos" element={<Termos />} />

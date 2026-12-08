@@ -7,33 +7,33 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Figtree:wght@400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/estilo.css">
 <script src="/js/comum.js" defer></script>
 <style>
 /* Resultado no topo; o contrato à esquerda e os pontos à direita. No celular, os pontos vêm primeiro. */
-.cabeca-app{padding-block:clamp(24px,4vw,44px) 20px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;flex-wrap:wrap}
-.cabeca-app h1{font-size:clamp(32px,4.6vw,52px);font-weight:900;font-stretch:118%}
+.cabeca-app{padding-block:clamp(24px,4vw,44px) 24px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;flex-wrap:wrap}
+.cabeca-app h1{font-size:clamp(30px,4vw,44px)}
 .cabeca-app p{margin-top:8px;color:var(--suave);max-width:60ch}
 @media(max-width:600px){.cabeca-app .btn{width:100%}}
-.teste{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--fraco);padding:10px 14px;border:1.5px dashed #b9bfd3;border-radius:6px;margin-bottom:16px}
-.teste .btn{min-height:36px;font-size:14px}
+.teste{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--fraco);padding:10px 16px;background:var(--fundo2);border-radius:14px;margin-bottom:16px}
+.teste .btn{min-height:36px;font-size:14px;padding:0 14px}
 
-.veredito{display:grid;gap:12px;padding:22px 24px;border:1.5px solid var(--texto);border-radius:6px;background:#fff;box-shadow:6px 6px 0 var(--fundo2)}
-.veredito .nivel{font-size:clamp(22px,3vw,30px);font-weight:900;font-stretch:115%;letter-spacing:-.02em;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.veredito{display:grid;gap:12px;padding:24px 26px;border-radius:22px;background:var(--fundo2)}
+.veredito .nivel{font:700 clamp(22px,3vw,30px)/1.15 var(--titulo);letter-spacing:-.02em;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .placar{display:flex;flex-wrap:wrap;gap:8px}
 .veredito .resumo{font-size:17px;color:var(--suave);max-width:75ch}
-.aviso-ia{font-size:13px;color:var(--fraco);margin:10px 2px 24px;max-width:80ch}
+.aviso-ia{font-size:13px;color:var(--fraco);margin:10px 4px 28px;max-width:80ch}
 
-.mesa{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(20px,3vw,36px);align-items:start;padding-bottom:64px}
+.mesa{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(20px,3vw,36px);align-items:start;padding-bottom:72px}
 @media(max-width:900px){.mesa{grid-template-columns:minmax(0,1fr)}}
-.folha{background:#fff;border:1.5px solid var(--texto);border-radius:4px;box-shadow:8px 8px 0 var(--fundo2);padding:clamp(18px,3.5vw,40px)}
-.titulo-folha{font-size:15px;font-weight:600;color:var(--fraco);margin:0 0 16px;padding-bottom:14px;border-bottom:1px solid var(--borda)}
-.folha .texto{font:16px/1.9 var(--documento);color:#2a3152;white-space:pre-wrap;overflow-wrap:anywhere}
-.folha textarea{width:100%;min-height:440px;font:15px/1.8 var(--documento);border:1.5px solid #b9bfd3;border-radius:6px;padding:16px;background:#fff;resize:vertical;white-space:pre-wrap}
-.folha textarea:focus{border-color:var(--primaria);outline:none;box-shadow:0 0 0 4px var(--primariaClara)}
+.folha{background:#fff;border:1px solid var(--borda);border-radius:22px;box-shadow:var(--sombraAlta);padding:clamp(18px,3.5vw,40px)}
+.titulo-folha{font:650 15px var(--letra);color:var(--fraco);margin:0 0 16px;padding-bottom:14px;border-bottom:1px solid var(--borda)}
+.folha .texto{font:16px/1.9 var(--documento);color:#3b4163;white-space:pre-wrap;overflow-wrap:anywhere}
+.folha textarea{width:100%;min-height:440px;font:16px/1.8 var(--documento);border:1px solid #d5d8e5;border-radius:14px;padding:18px;background:#fff;resize:vertical;white-space:pre-wrap}
+.folha textarea:focus{border-color:var(--texto);outline:none;box-shadow:0 0 0 4px rgba(255,212,59,.45)}
 .folha mark{cursor:pointer}
-mark.ativo{outline:2px solid var(--texto);outline-offset:1px}
+mark.ativo{outline:2px solid var(--texto);outline-offset:2px}
 .folha .acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 @media(max-width:600px){.folha .acoes .btn{flex:1 1 100%}}
 .robo{margin-top:16px}
@@ -45,24 +45,23 @@ mark.ativo{outline:2px solid var(--texto);outline-offset:1px}
 .precisa{margin-top:16px;display:grid;gap:12px}
 .precisa .linha-botoes{margin-top:0}
 
-.notas{display:grid;gap:12px;align-content:start;position:sticky;top:84px}
+.notas{display:grid;gap:12px;align-content:start;position:sticky;top:88px}
 @media(max-width:900px){.notas{order:-1;position:static}}
-.notas h2{font-size:22px;margin-bottom:2px}
-.nota{background:#fff;border:1.5px solid var(--borda);border-left:5px solid var(--marca);border-radius:6px;padding:16px 18px;scroll-margin-top:90px;cursor:pointer;transition:box-shadow .15s}
-.nota.alto{border-left-color:var(--alto)}
-.nota:hover{box-shadow:var(--sombra)}
+.notas h2{font-size:22px;margin-bottom:4px}
+.nota{background:#fff;border:1px solid var(--borda);border-radius:18px;padding:18px 20px;scroll-margin-top:96px;cursor:pointer;transition:box-shadow .2s,transform .2s}
+.nota:hover{box-shadow:var(--sombraAlta);transform:translateY(-2px)}
 .nota.ativo{box-shadow:0 0 0 2px var(--texto)}
-.nota h3{font-size:18px;margin-top:10px}
-.nota .citacao{margin-top:10px;font:14px/1.75 var(--documento);color:var(--suave)}
-.nota p{margin-top:6px;color:var(--suave);font-size:15px}
-.nota .pedir{margin-top:12px;padding-top:12px;border-top:1px solid var(--borda)}
-.nota .pedir strong{display:block;font-size:13px;color:var(--primaria);margin-bottom:2px}
+.nota h3{font-size:18px;margin-top:12px}
+.nota .citacao{margin-top:10px;font:14.5px/1.75 var(--documento);color:var(--suave)}
+.nota p{margin-top:6px;color:var(--suave);font-size:15.5px}
+.nota .pedir{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--marcaClara);color:var(--texto)}
+.nota .pedir strong{display:block;font-size:13px;margin-bottom:2px}
 .vazio{color:var(--suave)}
 /* Pontos escondidos da análise grátis: o texto é de mentira; o de verdade nunca chega ao navegador. */
 .escondidos{position:relative}
 .escondidos>div:first-child{display:grid;gap:12px;filter:blur(5px);user-select:none;pointer-events:none}
-.desbloquear{position:absolute;inset:-6px;display:grid;place-content:center;justify-items:center;text-align:center;gap:6px;padding:20px;background:rgba(255,255,255,.65);border-radius:6px}
-.desbloquear p{font-size:22px;font-weight:900;font-stretch:112%}
+.desbloquear{position:absolute;inset:-6px;display:grid;place-content:center;justify-items:center;text-align:center;gap:6px;padding:20px;background:rgba(255,255,255,.65);border-radius:18px}
+.desbloquear p{font:700 22px var(--titulo)}
 .desbloquear span{color:var(--suave);font-size:14px;margin-bottom:8px}
 </style>
 </head>
@@ -74,7 +73,7 @@ mark.ativo{outline:2px solid var(--texto);outline-offset:1px}
     <h1>Analisar contrato</h1>
     <p id="intro">Cole o texto e veja o que pode te prejudicar antes de assinar. Abaixo, um exemplo com um contrato inventado: toque num trecho marcado para ver a explicação.</p>
   </div>
-  <button id="btTopo" class="btn primario grande">Colar meu contrato</button>
+  <button id="btTopo" class="btn destaque grande">Colar meu contrato</button>
 </section>
 
 <div class="wrap">
@@ -95,7 +94,7 @@ mark.ativo{outline:2px solid var(--texto);outline-offset:1px}
     <p class="dica" id="dica" hidden>Se quiser, apague nomes, CPFs e endereços antes de colar. A análise funciona do mesmo jeito, e o texto não fica guardado.</p>
     <div class="robo" id="robo" hidden></div>
     <div class="acoes" id="acoes" hidden>
-      <button id="btAnalisar" class="btn primario grande">Analisar contrato</button>
+      <button id="btAnalisar" class="btn destaque grande">Analisar contrato</button>
       <button id="btExemplo" class="btn grande">Usar o exemplo</button>
       <button id="btCancelar" class="btn texto">Cancelar</button>
     </div>

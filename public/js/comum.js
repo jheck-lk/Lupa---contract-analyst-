@@ -4,7 +4,7 @@
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const preco = centavos => (centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-const LOGO = `<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="#ffd23f" stroke="#141b3d" stroke-width="2.6"/><path d="M8 14c1.4-1.6 2.6 1.6 4 0s2.6 1.6 4 0 2.4 1.4 3 .6" fill="none" stroke="#c42b3b" stroke-width="2" stroke-linecap="round"/><path d="m20.5 20.5 8 8" stroke="#141b3d" stroke-width="4" stroke-linecap="round"/></svg>`;
+const LOGO = `<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="#ffd43b" stroke="#0f1535" stroke-width="2.6"/><path d="M8 14c1.4-1.6 2.6 1.6 4 0s2.6 1.6 4 0 2.4 1.4 3 .6" fill="none" stroke="#d93a40" stroke-width="2" stroke-linecap="round"/><path d="m20.5 20.5 8 8" stroke="#0f1535" stroke-width="4" stroke-linecap="round"/></svg>`;
 
 async function api(caminho, corpo) {
   let r;
@@ -122,30 +122,48 @@ async function ocupado(botao, texto, fn) {
   try { return await fn(); } finally { botao.disabled = false; botao.textContent = antes; }
 }
 
-// ---------- planos em formato de cupom (página de preços e página inicial) ----------
+// ---------- planos (página de preços e página inicial) ----------
+const ICONE = id => `<svg class="icone" aria-hidden="true"><use href="/icones.svg#${id}"/></svg>`;
+const CHECK = t => `<li>${t}</li>`;
+
 function planos(lugar, produtos, usuario) {
   if (!lugar || !produtos?.avulsa) return;
   const { avulsa, pacote, mensal } = produtos;
-  const botao = (id, texto, destaque) => usuario
-    ? `<button class="btn ${destaque ? "primario" : ""}" data-comprar="${id}">${texto}</button>`
-    : `<a class="btn ${destaque ? "primario" : ""}" href="${comVoltar("/criar-conta/", "/precos/")}">${texto}</a>`;
-  const item = (titulo, valor, desc, acao, extra = "") => `
-    <div class="item ${extra ? "destaque" : ""}">${extra}
-      <div class="linha"><h3>${titulo}</h3><span class="pontos" aria-hidden="true"></span><span class="valor">${valor}</span></div>
-      <p class="desc">${desc}</p>${acao}
+  const real = c => preco(c).replace(/\s/g, " ");
+  const botao = (id, texto, classe = "") => usuario
+    ? `<button class="btn cheio grande ${classe}" data-comprar="${id}">${texto}</button>`
+    : `<a class="btn cheio grande ${classe}" href="${comVoltar("/criar-conta/", "/precos/")}">${texto}</a>`;
+  lugar.innerHTML = `
+    <div class="gratis">
+      <div><h3>Sua primeira análise é grátis</h3><p>Os 3 pontos mais graves do contrato, explicados, com o que pedir para mudar. Sem cartão.</p></div>
+      <a class="btn destaque grande" href="${usuario ? "/app/" : "/criar-conta/"}">${usuario ? "Analisar um contrato" : "Começar grátis"}</a>
+    </div>
+    <div class="planos">
+      <article class="plano">
+        ${ICONE("folha")}<h3>Avulsa</h3><p class="para">Para um contrato que chegou agora</p>
+        <p class="valor">${real(avulsa.centavos)}</p><p class="cada">por análise</p>
+        <ul>${["Todos os pontos encontrados", "O que pedir para mudar em cada um", "Contratos de até 25 páginas", "Pix, cartão ou boleto"].map(CHECK).join("")}</ul>
+        ${botao("avulsa", "Comprar 1 análise")}
+      </article>
+      <article class="plano escuro">
+        <span class="selo amarelo fita">Menor preço por análise</span>
+        ${ICONE("calendario")}<h3>Mensal</h3><p class="para">Para quem fecha contrato toda semana</p>
+        <p class="valor">${real(mensal.centavos)}<small>/mês</small></p><p class="cada">${mensal.creditos} análises, ${real(Math.round(mensal.centavos / mensal.creditos))} cada</p>
+        <ul>${["Tudo da avulsa", "As análises que sobram continuam no saldo", "Cancele quando quiser, sem multa", "Cobrança no cartão"].map(CHECK).join("")}</ul>
+        ${botao("mensal", "Assinar o mensal")}
+      </article>
+      <article class="plano">
+        ${ICONE("pilha")}<h3>Pacote</h3><p class="para">Para usar aos poucos, sem mensalidade</p>
+        <p class="valor">${real(pacote.centavos)}</p><p class="cada">${pacote.creditos} análises, ${real(pacote.centavos / pacote.creditos)} cada</p>
+        <ul>${["Tudo da avulsa", "As análises não vencem", "Sem mensalidade", "Pix, cartão ou boleto"].map(CHECK).join("")}</ul>
+        ${botao("pacote", "Comprar pacote")}
+      </article>
+    </div>
+    <div class="confianca-linha">
+      <span>${ICONE("cadeado")}Seu contrato não fica guardado</span>
+      <span>${ICONE("pagamento")}Pagamento seguro pelo Mercado Pago</span>
+      <span>${ICONE("lixeira")}Apague a conta quando quiser</span>
     </div>`;
-  const cadaMensal = preco(Math.round(mensal.centavos / mensal.creditos));
-  const hoje = new Date().toLocaleDateString("pt-BR");
-  lugar.innerHTML = `<div class="cupom">
-    <div class="cab"><span>LUPA DE CONTRATOS</span><span>Tabela de preços, ${hoje}</span></div>
-    ${item("Primeira análise", "R$ 0,00", "Os 3 pontos mais graves do contrato, explicados, com o que pedir para mudar. Sem cartão.",
-      `<a class="btn" href="${usuario ? "/app/" : "/criar-conta/"}">${usuario ? "Analisar contrato" : "Criar conta grátis"}</a>`)}
-    ${item("Análise avulsa", preco(avulsa.centavos), "Todos os pontos encontrados, em contratos de até 25 páginas. Pix, cartão ou boleto.", botao("avulsa", "Comprar 1 análise"))}
-    ${item(`Pacote com ${pacote.creditos}`, preco(pacote.centavos), `${preco(pacote.centavos / pacote.creditos)} por análise. Não vence: use quando precisar.`, botao("pacote", "Comprar pacote"))}
-    ${item("Plano mensal", preco(mensal.centavos), `${mensal.creditos} análises por mês. As que sobram passam para o mês seguinte. Cancele quando quiser.`,
-      botao("mensal", "Assinar", true), `<span class="selo carimbo alto">${cadaMensal} por análise</span>`)}
-    <p class="total">Preços em reais. Pagamento pelo Mercado Pago: a Lupa não vê nem guarda os dados do seu cartão.</p>
-  </div>`;
   lugar.addEventListener("click", async e => {
     const b = e.target.closest("[data-comprar]");
     if (!b) return;

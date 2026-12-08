@@ -11,6 +11,8 @@ function gravar(caminho, titulo, descricao, html) {
   const pagina = base
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(titulo)} | Lupa de contratos</title>`)
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(descricao)}">`)
+    .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(titulo)}">`)
+    .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(descricao)}">`)
     .replace('<div id="raiz"></div>', `<div id="raiz"><main class="wrap texto-longo">${html}</main></div>`);
   if (pagina === base) throw new Error("index.html mudou: não achei onde colocar o guia.");
   mkdirSync(`build${caminho}`, { recursive: true });

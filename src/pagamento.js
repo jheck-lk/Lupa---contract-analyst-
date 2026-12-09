@@ -94,7 +94,7 @@ export async function processarNotificacao(env, tipo, id) {
 }
 
 // Registra a compra e soma os créditos uma única vez (o id do pagamento é único no banco).
-async function creditar(db, uid, pagamentoId, produto, creditos, centavos) {
+export async function creditar(db, uid, pagamentoId, produto, creditos, centavos) {
   const r = await db.prepare("INSERT OR IGNORE INTO compras (usuario_id, pagamento_id, produto, creditos, valor_centavos) VALUES (?, ?, ?, ?, ?)")
     .bind(uid, pagamentoId, produto, creditos, centavos).run();
   if (!r.meta.changes) return { repetido: true };

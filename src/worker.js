@@ -8,7 +8,11 @@ import { criarIA } from "./ia.js";
 import { verificarTokenGoogle, cookieDeSessao, cookieDeSaida, lerSessao } from "./sessao.js";
 import { gerarHashSenha, conferirSenha, senhaFraca, novoCodigo, hashCodigo, normalizarEmail, emailValido } from "./senha.js";
 import { emailConfigurado, enviarConfirmacao, enviarNovaSenha } from "./email.js";
-import { pagamentoConfigurado, criarCheckout, criarAssinatura, cancelarAssinatura, notificacaoAutentica, processarNotificacao } from "./pagamento.js";
+import { pagamentoConfigurado as mpConfigurado, criarCheckout, criarAssinatura, cancelarAssinatura, notificacaoAutentica, processarNotificacao } from "./pagamento.js";
+import { stripeConfigurado, criarCheckoutStripe, criarAssinaturaStripe, cancelarAssinaturaStripe, avisoStripeAutentico, processarEventoStripe } from "./stripe.js";
+
+// Stripe, se a chave estiver no painel; senão Mercado Pago. Sem nenhum dos dois, o pagamento fica desligado.
+const pagamentoConfigurado = env => stripeConfigurado(env) || mpConfigurado(env);
 import { PRODUTOS, paraOFront } from "./produtos.js";
 
 const json = (dados, status = 200, extra = {}) =>
@@ -34,7 +38,8 @@ export default {
   async scheduled(_evento, env) {
     await env.DB.batch([
       env.DB.prepare("DELETE FROM registros_acesso WHERE quando < datetime('now', '-6 months')"),
-      env.DB.prepare("DELETE FROM tokens WHERE expira_em < datetime('now')")
+      env.DB.prepare("DELETE FROM tokens WHERE expira_em < datetime('now')"),
+      env.DB.prepare("DELETE FROM mensagens WHERE quando < datetime('now', '-1 year')")
     ]);
   }
 };
@@ -44,6 +49,7 @@ async function rotear(request, env, ctx, url) {
 
   // Avisos do Mercado Pago vêm de outro site: tratados antes da checagem de origem.
   if (rota === "POST /api/webhooks/mercadopago") return webhookMercadoPago(request, env, url);
+  if (rota === "POST /api/webhooks/stripe") return webhookStripe(request, env);
 
   // Proteção contra outro site fazer pedidos em nome de quem está logado.
   if (request.method === "POST") {
@@ -54,7 +60,7 @@ async function rotear(request, env, ctx, url) {
   if (rota === "GET /api/config") {
     return json({
       googleClientId: env.GOOGLE_CLIENT_ID || "", turnstileSiteKey: env.TURNSTILE_SITE_KEY || "", modoDev: modoDev(env, url),
-      emailAtivo: emailConfigurado(env) || modoDev(env, url), pagamentoAtivo: pagamentoConfigurado(env), produtos: paraOFront()
+      emailAtivo: emailConfigurado(env) || modoDev(env, url), pagamentoAtivo: pagamentoConfigurado(env), pagadora: !stripeConfigurado(env) && mpConfigurado(env) ? "Mercado Pago" : "Stripe", produtos: paraOFront()
     });
   }
 
@@ -72,6 +78,7 @@ async function rotear(request, env, ctx, url) {
   if (rota === "POST /api/confirmar-email") return confirmarEmail(request, env);
   if (rota === "POST /api/esqueci-senha") return esqueciSenha(request, env, ctx, url);
   if (rota === "POST /api/nova-senha") return novaSenha(request, env, url);
+  if (rota === "POST /api/contato") return guardarMensagem(request, env, url);
 
   // ----- só para testar no computador (nunca funciona no site publicado) -----
   if (rota === "POST /api/dev/entrar" && modoDev(env, url)) {
@@ -280,7 +287,10 @@ async function excluirConta(request, env, url, uid) {
   if (String(confirmacao || "").trim().toUpperCase() !== "EXCLUIR") return erro(400, "confirmacao", "Digite EXCLUIR para confirmar.");
   const u = await env.DB.prepare("SELECT assinatura_id, assinatura_status FROM usuarios WHERE id = ?").bind(uid).first();
   if (u.assinatura_id && u.assinatura_status !== "cancelled" && pagamentoConfigurado(env)) {
-    try { await cancelarAssinatura(env, u.assinatura_id); }
+    try {
+    if (u.assinatura_id.startsWith("sub_")) await cancelarAssinaturaStripe(env, u.assinatura_id);
+    else await cancelarAssinatura(env, u.assinatura_id);
+  }
     catch { return erro(502, "assinatura", "Não conseguimos cancelar sua assinatura agora, então a conta não foi excluída. Tente de novo em alguns minutos."); }
   }
   await env.DB.batch([
@@ -288,6 +298,7 @@ async function excluirConta(request, env, url, uid) {
     env.DB.prepare("UPDATE compras SET usuario_id = NULL WHERE usuario_id = ?").bind(uid),
     env.DB.prepare("UPDATE opinioes SET usuario_id = NULL WHERE usuario_id = ?").bind(uid),
     env.DB.prepare("DELETE FROM interesse WHERE usuario_id = ?").bind(uid),
+    env.DB.prepare("DELETE FROM mensagens WHERE usuario_id = ?").bind(uid),
     env.DB.prepare("DELETE FROM usuarios WHERE id = ?").bind(uid)
   ]);
   return json({ ok: true }, 200, { "Set-Cookie": cookieDeSaida(!ehLocal(url)) });
@@ -301,6 +312,23 @@ async function guardarOpiniao(request, env, uid) {
   const hoje = await env.DB.prepare("SELECT COUNT(*) AS n FROM opinioes WHERE usuario_id = ? AND quando > datetime('now', '-1 day')").bind(uid).first();
   if (hoje.n >= 20) return erro(429, "opiniao", "Recebemos várias opiniões suas hoje. Obrigado!");
   await env.DB.prepare("INSERT INTO opinioes (usuario_id, ajudou, comentario) VALUES (?, ?, ?)").bind(uid, ajudou ? 1 : 0, texto || null).run();
+  return json({ ok: true });
+}
+
+// ---------- formulário de contato ----------
+const EMAIL_VALIDO = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+async function guardarMensagem(request, env, url) {
+  const { email, assunto, texto, turnstile } = await lerCorpo(request);
+  const s = await sessaoValida(request, env);
+  const msg = String(texto || "").trim().slice(0, 3000), resposta = String(email || "").trim().slice(0, 200);
+  if (msg.length < 5) return erro(400, "mensagem", "Escreva sua mensagem.");
+  if (!s && !EMAIL_VALIDO.test(resposta)) return erro(400, "email", "Coloque um e-mail para a gente responder.");
+  if (!s && !(await verificarTurnstile(env, url, turnstile, request.headers.get("CF-Connecting-IP")))) return ERRO_ROBO();
+  const hoje = await env.DB.prepare("SELECT COUNT(*) AS n FROM mensagens WHERE quando > datetime('now', '-1 day')").first();
+  if (hoje.n >= 100) return erro(429, "mensagem", "Recebemos muitas mensagens hoje. Tente de novo amanhã.");
+  const u = s ? await env.DB.prepare("SELECT email FROM usuarios WHERE id = ?").bind(s.id).first() : null;
+  await env.DB.prepare("INSERT INTO mensagens (usuario_id, email, assunto, texto) VALUES (?, ?, ?, ?)")
+    .bind(s?.id ?? null, resposta || u?.email || null, String(assunto || "").slice(0, 40) || null, msg).run();
   return json({ ok: true });
 }
 
@@ -318,10 +346,12 @@ async function comprar(request, env, url, uid) {
   try {
     if (p.tipo === "assinatura") {
       if (u.assinatura_status === "authorized") return erro(409, "assinante", "Você já tem o plano mensal ativo.");
+      if (stripeConfigurado(env)) return json({ url: (await criarAssinaturaStripe(env, url.origin, u)).link });
       const a = await criarAssinatura(env, url.origin, u);
       await env.DB.prepare("UPDATE usuarios SET assinatura_id = ?, assinatura_status = 'pending' WHERE id = ?").bind(a.id, uid).run();
       return json({ url: a.link });
     }
+    if (stripeConfigurado(env)) return json({ url: await criarCheckoutStripe(env, url.origin, u, produto) });
     return json({ url: await criarCheckout(env, url.origin, u, produto) });
   } catch { return erro(502, "pagamento", "Não conseguimos abrir o pagamento agora. Tente de novo em alguns minutos."); }
 }
@@ -336,7 +366,7 @@ async function cancelar(env, uid) {
 }
 
 async function webhookMercadoPago(request, env, url) {
-  if (!pagamentoConfigurado(env)) return json({ ok: true });
+  if (!mpConfigurado(env)) return json({ ok: true });
   const corpo = await lerCorpo(request);
   const tipo = corpo.type || url.searchParams.get("type") || url.searchParams.get("topic");
   const id = corpo.data?.id || url.searchParams.get("data.id") || url.searchParams.get("id");
@@ -344,6 +374,18 @@ async function webhookMercadoPago(request, env, url) {
   if (!(await notificacaoAutentica(env, request, id))) return erro(401, "assinatura", "Notificação inválida.");
   try { await processarNotificacao(env, tipo, id); }
   catch { return erro(500, "reprocessar", "Tente de novo."); } // o Mercado Pago reenvia
+  return json({ ok: true });
+}
+
+async function webhookStripe(request, env) {
+  if (!stripeConfigurado(env)) return json({ ok: true });
+  const corpo = await request.text();
+  if (!(await avisoStripeAutentico(env, corpo, request.headers.get("Stripe-Signature")))) return erro(401, "assinatura", "Aviso inválido.");
+  let id;
+  try { id = JSON.parse(corpo).id; } catch { return erro(400, "aviso", "Aviso ilegível."); }
+  if (!/^evt_\w+$/.test(String(id))) return erro(400, "aviso", "Aviso sem evento.");
+  try { await processarEventoStripe(env, id); }
+  catch { return erro(500, "reprocessar", "Tente de novo."); } // o Stripe reenvia
   return json({ ok: true });
 }
 

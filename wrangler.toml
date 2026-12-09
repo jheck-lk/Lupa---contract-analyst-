@@ -34,6 +34,8 @@ enabled = false
 #   RESEND_CHAVE       envio de e-mails (confirmar e-mail, nova senha)
 #   MP_ACESSO          Access Token do Mercado Pago (comece com o de TESTE)
 #   MP_WEBHOOK_SEGREDO assinatura secreta das notificações do Mercado Pago (opcional, recomendado)
+#   STRIPE_CHAVE       chave secreta do Stripe (sk_test_... para testar). Se existir, o Stripe é usado no lugar do Mercado Pago
+#   STRIPE_WEBHOOK_SEGREDO  whsec_... do endpoint https://SEU-SITE/api/webhooks/stripe no painel do Stripe
 [vars]
 IA_PROVEDOR = "compativel"       # "claude", "gemini" (só com faturamento) ou "compativel" (formato OpenAI)
 IA_URL = "https://api.groq.com/openai/v1"  # só no "compativel": endereço base da API, ex.: "https://api.exemplo.com/v1"

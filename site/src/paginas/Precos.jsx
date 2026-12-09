@@ -82,7 +82,7 @@ export default function Precos() {
 
         <div className="incluso">
           <div><Icone nome="cadeado" /><h3>Seu contrato não fica guardado</h3><p>O texto é lido, analisado e descartado.</p></div>
-          <div><Icone nome="cartao" /><h3>Pix, cartão ou boleto</h3><p>Pelo Mercado Pago. A Lupa não vê os dados do seu cartão. O plano mensal é só no cartão.</p></div>
+          <div><Icone nome="cartao" /><h3>Pix, cartão ou boleto</h3><p>Pelo {config.pagadora || "Stripe"}. A Lupa não vê os dados do seu cartão. O plano mensal é só no cartão.</p></div>
           <div><Icone nome="devolver" /><h3>Se a análise falhar, não cobra</h3><p>A análise volta para o seu saldo sozinha.</p></div>
         </div>
       </section>

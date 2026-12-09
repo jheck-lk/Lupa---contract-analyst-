@@ -7,7 +7,7 @@ import { Modal, useToast } from "../efeitos.jsx";
 
 const VOLTA_PAGAMENTO = {
   aprovado: { tipo: "ok", msg: "Pagamento aprovado. Suas análises entram no saldo em alguns segundos." },
-  pendente: { tipo: "info", msg: "Pagamento em análise. Pix e boleto podem levar um tempo para compensar. As análises entram assim que o Mercado Pago confirmar." },
+  pendente: { tipo: "info", msg: "Pagamento em análise. Pix e boleto podem levar um tempo para compensar. As análises entram assim que o pagamento for confirmado." },
   recusado: { tipo: "erro", msg: "O pagamento não foi aprovado e nada foi cobrado. Tente de novo ou use outra forma de pagamento." }
 };
 
@@ -33,10 +33,10 @@ export default function Conta() {
 
   useEffect(() => { if (u === null && !excluida) navegar(comVoltar("/entrar/", "/conta/"), { replace: true }); }, [u, excluida, navegar]);
 
-  // Volta do Mercado Pago: mostra o aviso e atualiza o saldo algumas vezes, porque a confirmação pode chegar depois.
+  // Volta da página de pagamento: mostra o aviso e atualiza o saldo algumas vezes, porque a confirmação pode chegar depois.
   useEffect(() => {
     const q = new URLSearchParams(location.search);
-    const volta = VOLTA_PAGAMENTO[q.get("pagamento")] || (q.has("assinatura") ? { tipo: "info", msg: "Assinatura recebida. Ela fica ativa assim que o Mercado Pago confirmar a primeira cobrança." } : null);
+    const volta = VOLTA_PAGAMENTO[q.get("pagamento")] || (q.has("assinatura") ? { tipo: "info", msg: "Assinatura recebida. Ela fica ativa assim que a primeira cobrança for confirmada." } : null);
     if (!volta) return;
     setGeral(volta);
     history.replaceState(history.state, "", location.pathname);
@@ -108,14 +108,14 @@ export default function Conta() {
         <div className="linha-botoes"><Link className="btn contorno" to="/precos/">Comprar análises</Link></div>
       </Bloco>
 
-      <Bloco titulo="Plano mensal" texto="Cobrado todo mês no cartão, pelo Mercado Pago.">
+      <Bloco titulo="Plano mensal" texto={`Cobrado todo mês no cartão, pelo ${config.pagadora || "Stripe"}.`}>
         {u.assinatura === "ativa" ? <>
           <p><span className="selo ok">Ativo</span></p>
           <p className="mais-espaco">A cada cobrança entram {porMes} análises no seu saldo. As que sobram continuam valendo.</p>
           <div className="linha-botoes"><button className="btn contorno" id="btCancelar" onClick={() => setConfirmaCancelar(true)}>Cancelar plano mensal</button></div>
         </> : u.assinatura === "pendente" ? <>
           <p><span className="selo neutro">Aguardando confirmação</span></p>
-          <p className="mais-espaco">O Mercado Pago ainda está processando a primeira cobrança.</p>
+          <p className="mais-espaco">A primeira cobrança ainda está sendo processada.</p>
           <div className="linha-botoes"><button className="btn contorno" id="btCancelar" onClick={() => setConfirmaCancelar(true)}>Cancelar</button></div>
         </> : <>
           <p className="fraco">Você não tem plano mensal.</p>
@@ -131,7 +131,7 @@ export default function Conta() {
         </div>
       </Modal>
 
-      <Bloco titulo="Compras" texto="Recibos e notas ficam no e-mail do Mercado Pago.">
+      <Bloco titulo="Compras" texto="O recibo de cada compra chega no seu e-mail.">
         <div className="tabela" id="compras">
           {compras === null ? <p className="fraco">Carregando…</p>
             : compras === false ? <p className="fraco">Não deu para carregar as compras agora.</p>

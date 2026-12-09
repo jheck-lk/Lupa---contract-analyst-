@@ -72,3 +72,50 @@ test("notificação com assinatura secreta errada é recusada", async () => {
   const certa = new Request("https://x/", { headers: { "x-signature": `ts=1,v1=${v1}`, "x-request-id": "r" } });
   assert.equal(await notificacaoAutentica(env, certa, "55"), true);
 });
+
+// ---------- Stripe ----------
+import { processarEventoStripe, avisoStripeAutentico } from "../src/stripe.js";
+
+function stripeFalso(eventos, extras = {}) {
+  globalThis.fetch = async url => {
+    const m = String(url).match(/\/events\/(.+)$/);
+    const corpo = m ? eventos[m[1]] : Object.entries(extras).find(([k]) => String(url).endsWith(k))?.[1];
+    return new Response(JSON.stringify(corpo || {}), { status: corpo ? 200 : 404 });
+  };
+}
+
+test("Stripe: compra paga libera créditos uma vez; não paga ou valor menor não libera", async () => {
+  const env = { STRIPE_CHAVE: "sk_test", DB: bancoFalso() };
+  const sessao = (id, extra) => ({ type: "checkout.session.completed", data: { object: { id, mode: "payment", payment_status: "paid", currency: "brl", amount_total: 6990, metadata: { usuario: "7", produto: "pacote" }, ...extra } } });
+  stripeFalso({ evt_1: sessao("cs_1"), evt_2: sessao("cs_2", { payment_status: "unpaid" }), evt_3: sessao("cs_3", { amount_total: 100 }) });
+  assert.deepEqual(await processarEventoStripe(env, "evt_1"), { creditado: 5 });
+  assert.deepEqual(await processarEventoStripe(env, "evt_1"), { repetido: true });
+  assert.equal(await processarEventoStripe(env, "evt_2"), null);
+  assert.equal(await processarEventoStripe(env, "evt_3"), null);
+  assert.equal(env.DB.usuarios[7].creditos, 5);
+});
+
+test("Stripe: cada fatura paga do plano mensal libera as análises e ativa a assinatura", async () => {
+  const env = { STRIPE_CHAVE: "sk_test", DB: bancoFalso() };
+  stripeFalso(
+    { evt_f: { type: "invoice.paid", data: { object: { id: "in_1", currency: "brl", amount_paid: 3990, parent: { subscription_details: { subscription: "sub_9" } } } } },
+      evt_c: { type: "customer.subscription.deleted", data: { object: { id: "sub_9", status: "canceled", metadata: { usuario: "7" } } } } },
+    { "/subscriptions/sub_9": { id: "sub_9", metadata: { usuario: "7" } } }
+  );
+  assert.deepEqual(await processarEventoStripe(env, "evt_f"), { creditado: 5 });
+  assert.equal(env.DB.usuarios[7].assinatura_id, "sub_9");
+  assert.equal(env.DB.usuarios[7].assinatura_status, "authorized");
+  await processarEventoStripe(env, "evt_c");
+  assert.equal(env.DB.usuarios[7].assinatura_status, "cancelled");
+});
+
+test("Stripe: aviso com assinatura errada ou velha é recusado", async () => {
+  const env = { STRIPE_WEBHOOK_SEGREDO: "whsec_x" };
+  const corpo = '{"id":"evt_1"}', t = 1700000000;
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode("whsec_x"), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const v1 = Buffer.from(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(`${t}.${corpo}`))).toString("hex");
+  assert.equal(await avisoStripeAutentico(env, corpo, `t=${t},v1=${v1}`, t * 1000), true);
+  assert.equal(await avisoStripeAutentico(env, corpo, `t=${t},v1=abc`, t * 1000), false);
+  assert.equal(await avisoStripeAutentico(env, corpo + " ", `t=${t},v1=${v1}`, t * 1000), false);
+  assert.equal(await avisoStripeAutentico(env, corpo, `t=${t},v1=${v1}`, (t + 3600) * 1000), false);
+});

@@ -32,7 +32,7 @@ export function Topo() {
 }
 
 export function Rodape() {
-  const { local } = useSessao();
+  const { local, config } = useSessao();
   if (local) return null;
   return (
     <footer className="rodape">
@@ -46,7 +46,7 @@ export function Rodape() {
           <div><h4>Conta</h4><ul><li><Link to="/entrar/">Entrar</Link></li><li><Link to="/criar-conta/">Criar conta</Link></li><li><Link to="/conta/">Minha conta</Link></li></ul></div>
           <div><h4>Ajuda</h4><ul><li><Link to="/sobre/">Quem somos</Link></li><li><Link to="/#duvidas">Dúvidas frequentes</Link></li><li><Link to="/contato/">Contato</Link></li><li><Link to="/termos/">Termos de Uso</Link></li><li><Link to="/privacidade/">Privacidade</Link></li></ul></div>
         </div>
-        <div className="base"><span>[RAZÃO SOCIAL], CNPJ [NÚMERO]</span><span>Pagamentos processados pelo Mercado Pago</span></div>
+        <div className="base"><span>Lupa de contratos, feita em Guarulhos (SP)</span><span>Pagamentos processados pelo {config.pagadora || "Stripe"}</span></div>
       </div>
     </footer>
   );

@@ -227,8 +227,8 @@ button,input,textarea{font:inherit;color:inherit}
 .form{display:grid;gap:16px}
 .campo{display:grid;gap:7px}
 .campo label{font-size:14.5px;font-weight:600}
-.campo input{width:100%;height:50px;padding:0 14px;border-radius:var(--raio);border:1px solid var(--linha2);background:var(--campo);color:var(--texto);font-size:16px;transition:border-color .2s,box-shadow .2s}
-.campo input:focus{outline:none;border-color:var(--luz);box-shadow:0 0 0 3px rgba(242,193,78,.2)}
+.campo input,.campo select,.campo textarea{width:100%;height:50px;padding:0 14px;border-radius:var(--raio);border:1px solid var(--linha2);background:var(--campo);color:var(--texto);font-size:16px;transition:border-color .2s,box-shadow .2s}
+.campo input:focus,.campo select:focus,.campo textarea:focus{outline:none;border-color:var(--luz);box-shadow:0 0 0 3px rgba(242,193,78,.2)}
 .linha-label{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .linha-label a{font-size:14px;color:var(--suave)}
 .com-botao{position:relative}
@@ -467,3 +467,6 @@ main>.secao:last-child{padding-bottom:clamp(64px,9vw,112px)}
 @media(max-width:700px){.opiniao{grid-template-columns:minmax(0,1fr)}.opiniao .linha-botoes .btn{flex:1}}
 .opiniao .btn.escolhido{border-color:var(--luz);color:var(--luz);background:rgba(242,193,78,.12)}
 .opiniao{margin-bottom:8px}
+
+.campo textarea{height:auto;padding:12px 14px;line-height:1.5;resize:vertical;font-family:inherit}
+.form-contato{max-width:560px;margin:18px 0 8px}

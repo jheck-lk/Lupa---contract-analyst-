@@ -74,6 +74,13 @@ const B = 'http://127.0.0.1:8787';
   await p.waitForSelector('#modalEmBreve[open]'); ok(true, 'clique no plano abre o aviso de em breve');
   await p.click('#modalEmBreve .btn.cheio');
 
+  // formulário de contato (logada: a resposta vai para o e-mail da conta)
+  await p.goto(B + '/contato/'); await p.waitForSelector('#formContato');
+  await p.click('#btContato'); await p.waitForSelector('#avisoContato:not([hidden])');
+  ok((await p.textContent('#avisoContato')).includes('mensagem'), 'contato vazio recusado');
+  await p.fill('#contatoTexto', 'Teste de mensagem pelo site.'); await p.click('#btContato');
+  await p.waitForSelector('#contatoEnviado'); ok(true, 'mensagem de contato enviada');
+
   // trocar senha
   await p.goto(B + '/conta/'); await p.waitForSelector('main#conta');
   await p.fill('#atual', 'errada errada'); await p.fill('#nova', 'nova senha boa 1'); await p.click('#btSenha');
@@ -109,7 +116,7 @@ const B = 'http://127.0.0.1:8787';
   ok((await p.locator('.nota').count()) === 7 && (await p.locator('#texto mark').count()) === 7, 'com crédito: análise completa, 7 pontos grifados');
 
   // excluir conta (a de senha)
-  await q.goto(B + '/entrar/'); await q.fill('#email', email); await q.fill('#senha', 'terceira senha 3'); await q.click('#bt'); await q.waitForURL(/\/app\//);
+  await q.goto(B + '/entrar/'); await q.fill('#email', email); await q.fill('#senha', 'terceira senha 3'); await q.click('#bt'); await q.waitForURL(u => new URL(u).pathname === '/app/', { waitUntil: 'load' }); await q.waitForTimeout(500);
   await q.goto(B + '/conta/'); await q.waitForSelector('main#conta');
   await q.fill('#confirmaExcluir', 'apagar'); await q.click('#btExcluir'); ok((await q.textContent('#avisoExcluir')).includes('EXCLUIR'), 'exclusão pede EXCLUIR');
   await q.fill('#confirmaExcluir', 'excluir'); await q.click('#btExcluir'); await q.waitForSelector('text=Conta excluída');

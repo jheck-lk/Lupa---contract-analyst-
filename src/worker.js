@@ -11,8 +11,12 @@ import { emailConfigurado, enviarConfirmacao, enviarNovaSenha } from "./email.js
 import { pagamentoConfigurado as mpConfigurado, criarCheckout, criarAssinatura, cancelarAssinatura, notificacaoAutentica, processarNotificacao } from "./pagamento.js";
 import { stripeConfigurado, criarCheckoutStripe, criarAssinaturaStripe, cancelarAssinaturaStripe, avisoStripeAutentico, processarEventoStripe } from "./stripe.js";
 
-// Stripe, se a chave estiver no painel; senão Mercado Pago. Sem nenhum dos dois, o pagamento fica desligado.
-const pagamentoConfigurado = env => stripeConfigurado(env) || mpConfigurado(env);
+import { kiwifyConfigurado, linkKiwify, linkDeCompraKiwify, avisoKiwifyAutentico, processarAvisoKiwify, resgatarPendentes } from "./kiwify.js";
+
+// Qual empresa de pagamento usar: Stripe, se a chave estiver no painel; senão Kiwify, se houver links; senão Mercado Pago.
+// Sem nenhum, o pagamento fica desligado e os cliques nos planos são guardados.
+const pagadora = env => stripeConfigurado(env) ? "Stripe" : kiwifyConfigurado(env) ? "Kiwify" : mpConfigurado(env) ? "Mercado Pago" : null;
+const pagamentoConfigurado = env => Boolean(pagadora(env));
 import { PRODUTOS, paraOFront } from "./produtos.js";
 
 const json = (dados, status = 200, extra = {}) =>
@@ -50,6 +54,7 @@ async function rotear(request, env, ctx, url) {
   // Avisos do Mercado Pago vêm de outro site: tratados antes da checagem de origem.
   if (rota === "POST /api/webhooks/mercadopago") return webhookMercadoPago(request, env, url);
   if (rota === "POST /api/webhooks/stripe") return webhookStripe(request, env);
+  if (rota === "POST /api/webhooks/kiwify") return webhookKiwify(request, env, url);
 
   // Proteção contra outro site fazer pedidos em nome de quem está logado.
   if (request.method === "POST") {
@@ -60,7 +65,8 @@ async function rotear(request, env, ctx, url) {
   if (rota === "GET /api/config") {
     return json({
       googleClientId: env.GOOGLE_CLIENT_ID || "", turnstileSiteKey: env.TURNSTILE_SITE_KEY || "", modoDev: modoDev(env, url),
-      emailAtivo: emailConfigurado(env) || modoDev(env, url), pagamentoAtivo: pagamentoConfigurado(env), pagadora: !stripeConfigurado(env) && mpConfigurado(env) ? "Mercado Pago" : "Stripe", produtos: paraOFront()
+      emailAtivo: emailConfigurado(env) || modoDev(env, url), pagamentoAtivo: pagamentoConfigurado(env), pagadora: pagadora(env) || "Kiwify",
+      produtos: paraOFront(), produtosAbertos: Object.keys(PRODUTOS).filter(id => pagadora(env) && (pagadora(env) !== "Kiwify" || linkKiwify(env, id)))
     });
   }
 
@@ -131,7 +137,9 @@ async function sessaoValida(request, env) {
 }
 
 async function dadosDoUsuario(env, uid) {
-  const u = await env.DB.prepare("SELECT * FROM usuarios WHERE id = ?").bind(uid).first();
+  let u = await env.DB.prepare("SELECT * FROM usuarios WHERE id = ?").bind(uid).first();
+  // Compra feita na Kiwify antes de a conta existir: entra agora.
+  if (u && await resgatarPendentes(env, uid, u.email)) u = await env.DB.prepare("SELECT * FROM usuarios WHERE id = ?").bind(uid).first();
   return u && {
     email: u.email, nome: u.nome, creditos: u.creditos, gratisDisponivel: !u.gratis_usada,
     emailConfirmado: Boolean(u.email_confirmado), temSenha: Boolean(u.senha_hash), temGoogle: Boolean(u.google_id),
@@ -288,6 +296,7 @@ async function excluirConta(request, env, url, uid) {
   const u = await env.DB.prepare("SELECT assinatura_id, assinatura_status FROM usuarios WHERE id = ?").bind(uid).first();
   if (u.assinatura_id && u.assinatura_status !== "cancelled" && pagamentoConfigurado(env)) {
     try {
+    if (u.assinatura_id.startsWith("kw:")) return erro(400, "cancelar_na_kiwify", "O plano foi assinado pela Kiwify. Para cancelar, use o link \"Gerenciar assinatura\" no e-mail da compra que a Kiwify mandou. Assim que cancelar lá, o plano some daqui.");
     if (u.assinatura_id.startsWith("sub_")) await cancelarAssinaturaStripe(env, u.assinatura_id);
     else await cancelarAssinatura(env, u.assinatura_id);
   }
@@ -337,12 +346,17 @@ async function comprar(request, env, url, uid) {
   const { produto } = await lerCorpo(request);
   const p = PRODUTOS[produto];
   if (!p) return erro(400, "produto", "Plano inexistente.");
-  if (!pagamentoConfigurado(env)) {
+  const fechado = !pagamentoConfigurado(env) || (pagadora(env) === "Kiwify" && !linkKiwify(env, produto));
+  if (fechado) {
     // Guarda a intenção de compra (no máximo uma por plano por dia) para saber quem quer pagar.
     await env.DB.prepare("INSERT INTO interesse (usuario_id, produto) SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM interesse WHERE usuario_id = ? AND produto = ? AND quando > datetime('now', '-1 day'))").bind(uid, produto, uid, produto).run();
     return erro(503, "pagamento_em_breve", "Os pagamentos ainda não estão ativos. Volte em breve.");
   }
   const u = await env.DB.prepare("SELECT id, email, assinatura_status FROM usuarios WHERE id = ?").bind(uid).first();
+  if (pagadora(env) === "Kiwify") {
+    if (p.tipo === "assinatura" && u.assinatura_status === "authorized") return erro(409, "assinante", "Você já tem o plano mensal ativo.");
+    return json({ url: linkDeCompraKiwify(env, produto, u.email), email: u.email, pagadora: "Kiwify" });
+  }
   try {
     if (p.tipo === "assinatura") {
       if (u.assinatura_status === "authorized") return erro(409, "assinante", "Você já tem o plano mensal ativo.");
@@ -386,6 +400,16 @@ async function webhookStripe(request, env) {
   if (!/^evt_\w+$/.test(String(id))) return erro(400, "aviso", "Aviso sem evento.");
   try { await processarEventoStripe(env, id); }
   catch { return erro(500, "reprocessar", "Tente de novo."); } // o Stripe reenvia
+  return json({ ok: true });
+}
+
+async function webhookKiwify(request, env, url) {
+  const corpo = await request.text();
+  if (!(await avisoKiwifyAutentico(env, corpo, url.searchParams.get("signature")))) return erro(401, "assinatura", "Aviso inválido.");
+  let aviso;
+  try { aviso = JSON.parse(corpo); } catch { return erro(400, "aviso", "Aviso ilegível."); }
+  try { await processarAvisoKiwify(env, aviso.order || aviso); }
+  catch { return erro(500, "reprocessar", "Tente de novo."); }
   return json({ ok: true });
 }
 

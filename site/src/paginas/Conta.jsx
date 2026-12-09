@@ -65,7 +65,7 @@ export default function Conta() {
   }
   async function cancelar() {
     try { setUsuario(await vai("cancelar", () => api("/api/pagamento/cancelar-assinatura", {}))); setConfirmaCancelar(false); toast({ msg: "Plano mensal cancelado. Nenhuma nova cobrança será feita." }); }
-    catch (e) { setConfirmaCancelar(false); toast({ tipo: "erro", msg: e.message }); }
+    catch (e) { setConfirmaCancelar(false); toast({ tipo: e.codigo === "cancelar_na_kiwify" ? "info" : "erro", msg: e.message, tempo: e.codigo === "cancelar_na_kiwify" ? 15000 : undefined }); }
   }
   async function sair() {
     await api("/api/sair", {}).catch(() => {});

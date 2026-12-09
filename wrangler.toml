@@ -35,6 +35,9 @@ enabled = false
 #   MP_ACESSO          Access Token do Mercado Pago (comece com o de TESTE)
 #   MP_WEBHOOK_SEGREDO assinatura secreta das notificações do Mercado Pago (opcional, recomendado)
 #   STRIPE_CHAVE       chave secreta do Stripe (sk_test_... para testar). Se existir, o Stripe é usado no lugar do Mercado Pago
+#   KIWIFY_TOKEN       token do webhook da Kiwify
+#   KIWIFY_LINK_AVULSA, KIWIFY_LINK_PACOTE, KIWIFY_LINK_MENSAL  links de pagamento da Kiwify (cadastre como Secret
+#                      para o deploy não apagar). Plano sem link continua "em breve".
 #   STRIPE_WEBHOOK_SEGREDO  whsec_... do endpoint https://SEU-SITE/api/webhooks/stripe no painel do Stripe
 [vars]
 IA_PROVEDOR = "compativel"       # "claude", "gemini" (só com faturamento) ou "compativel" (formato OpenAI)

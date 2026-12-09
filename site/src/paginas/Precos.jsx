@@ -39,6 +39,7 @@ export default function Precos() {
   const [aviso, setAviso] = useState(null);
   const [ocupado, setOcupado] = useState("");
   const [emBreve, setEmBreve] = useState(false);
+  const [kiwify, setKiwify] = useState(null);
   const p = config.produtos;
   const cada = x => preco(Math.round(x.centavos / x.creditos));
   // Quanto sai mais barato que comprar as mesmas análises avulsas.
@@ -46,7 +47,12 @@ export default function Precos() {
 
   async function comprar(id) {
     setOcupado(id); setAviso(null);
-    try { const { url } = await api("/api/pagamento/comprar", { produto: id }); location.href = url; }
+    try {
+      const r = await api("/api/pagamento/comprar", { produto: id });
+      // Na Kiwify, a compra é achada pelo e-mail: avisa antes de abrir o pagamento.
+      if (r.pagadora === "Kiwify") { setKiwify(r); setOcupado(""); return; }
+      location.href = r.url;
+    }
     catch (e) {
       setOcupado("");
       if (e.codigo === "pagamento_em_breve") setEmBreve(true);
@@ -91,6 +97,15 @@ export default function Precos() {
         <div className="cabeca"><h2>Dúvidas sobre pagamento</h2></div>
         <Perguntas itens={DUVIDAS} />
       </section>
+      <Modal id="modalKiwify" aberto={Boolean(kiwify)} aoFechar={() => setKiwify(null)} titulo="Use o mesmo e-mail no pagamento">
+        <p>O pagamento é feito na Kiwify. Para as análises entrarem na sua conta, use este e-mail lá:</p>
+        <p className="email-destaque"><strong>{kiwify?.email}</strong></p>
+        <p className="fraco">Depois de pagar, volte para Minha conta. Pix e cartão entram em poucos minutos.</p>
+        <div className="modal-acoes">
+          <button className="btn contorno" onClick={() => setKiwify(null)}>Voltar</button>
+          <a className="btn destaque" id="btIrKiwify" href={kiwify?.url}>Ir para o pagamento</a>
+        </div>
+      </Modal>
       <Modal id="modalEmBreve" aberto={emBreve} aoFechar={() => setEmBreve(false)} titulo="O pagamento abre em breve">
         <p>Anotamos que você quer esse plano. Assim que o pagamento estiver funcionando, avisamos no seu e-mail.</p>
         <div className="modal-acoes">

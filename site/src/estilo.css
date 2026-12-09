@@ -470,3 +470,4 @@ main>.secao:last-child{padding-bottom:clamp(64px,9vw,112px)}
 
 .campo textarea{height:auto;padding:12px 14px;line-height:1.5;resize:vertical;font-family:inherit}
 .form-contato{max-width:560px;margin:18px 0 8px}
+.email-destaque{word-break:break-all;font-size:18px}

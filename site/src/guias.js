@@ -305,6 +305,153 @@ export const GUIAS = [
 <li>Responsabilidade igual para os dois lados.</li>
 </ul>
 <p>Limitar a responsabilidade é prática comum entre empresas, inclusive as grandes. Pedir isso não é falta de confiança, é dizer quanto risco cabe no preço.</p>`
+  },
+  {
+    slug: "contrato-de-maquininha-de-cartao",
+    titulo: "Contrato de maquininha de cartão: taxas e cláusulas para conferir",
+    descricao: "Taxa que muda sem aviso, aluguel do aparelho, multa por devolver e antecipação automática. Veja o que conferir no contrato da maquininha antes de aceitar.",
+    resumo: "Taxa que muda sozinha, aluguel do aparelho e antecipação que você não pediu.",
+    corpo: `
+<p class="abre">Quase ninguém lê o contrato da maquininha. Ele vem num aceite no aplicativo ou num papel entregue junto com o aparelho, e é ali que estão as regras de quanto você perde em cada venda.</p>
+
+<h2>As cláusulas que mais pesam</h2>
+<ul>
+<li><strong>Taxa promocional por tempo limitado.</strong> A taxa baixa vale por alguns meses e depois sobe sozinha, às vezes sem um aviso claro.</li>
+<li><strong>Mudança de taxa por aviso no aplicativo.</strong> "As taxas podem ser alteradas mediante comunicação prévia" pode significar uma notificação que ninguém vê.</li>
+<li><strong>Antecipação automática.</strong> Você recebe as vendas no cartão de crédito em um dia, mas paga uma taxa extra por isso, todo mês, sem ter escolhido.</li>
+<li><strong>Aluguel do aparelho.</strong> Uma mensalidade que continua mesmo nos meses em que você quase não vende.</li>
+<li><strong>Multa por cancelar ou por não devolver o aparelho.</strong> Às vezes com prazo curto para devolver.</li>
+<li><strong>Retenção de valores.</strong> A empresa pode segurar seus recebimentos se achar alguma venda suspeita, sem prazo para liberar.</li>
+</ul>
+
+<h2>Como comparar de verdade</h2>
+<p>Não olhe só a taxa do débito. Some o que você paga em um mês normal: taxa do débito, do crédito à vista, do parcelado, da antecipação e o aluguel. Faça a conta com as suas vendas reais. Uma taxa de crédito um pouco maior sem antecipação automática pode sair mais barata.</p>
+
+<h2>O que pedir ou conferir</h2>
+<ul>
+<li>As taxas por escrito, com quanto tempo valem e qual será a taxa depois da promoção.</li>
+<li>Aviso de mudança de taxa por e-mail, com antecedência de pelo menos 30 dias e direito de cancelar sem multa.</li>
+<li>Antecipação só quando você pedir.</li>
+<li>Prazo máximo para liberar valores retidos e o motivo por escrito.</li>
+<li>Como devolver o aparelho e em quanto tempo, se cancelar.</li>
+</ul>
+<p>Se a empresa não quiser mudar o contrato, pelo menos guarde um print das taxas do dia em que você contratou. Ajuda muito se precisar reclamar depois.</p>`
+  },
+  {
+    slug: "contrato-com-agencia-de-marketing",
+    titulo: "Contrato com agência de marketing: fidelidade, metas e quem é dono do quê",
+    descricao: "Antes de fechar com agência ou social media, confira a fidelidade, o que é entregue por mês, a verba de anúncio e quem fica com o perfil, as artes e as contas.",
+    resumo: "Fidelidade, entregas vagas e quem fica com o perfil e as artes no fim.",
+    corpo: `
+<p class="abre">Contrato de agência de marketing ou de social media costuma ter fidelidade longa e entregas descritas de um jeito vago. Quando o resultado não vem, sair fica caro.</p>
+
+<h2>O que costuma dar problema</h2>
+<ul>
+<li><strong>Fidelidade de 6 ou 12 meses com multa alta.</strong> Você descobre em dois meses que não está funcionando, mas tem que pagar até o fim.</li>
+<li><strong>Entrega vaga.</strong> "Gestão de redes sociais" sem dizer quantos posts, quantos vídeos, quantas revisões e em quanto tempo.</li>
+<li><strong>Verba de anúncio misturada com o pagamento da agência.</strong> Fica difícil saber quanto foi para anúncio e quanto ficou com eles.</li>
+<li><strong>Contas no nome da agência.</strong> O perfil, a conta de anúncios, o domínio ou o site ficam com eles. Se você sair, perde tudo.</li>
+<li><strong>Artes e textos que não são seus.</strong> O contrato não diz que você pode continuar usando o que foi feito depois de cancelar.</li>
+</ul>
+
+<h2>O que pedir para mudar</h2>
+<ul>
+<li>Um período de teste de 30 a 90 dias sem multa, ou multa proporcional ao tempo que falta.</li>
+<li>Lista do que é entregue por mês, com números: posts, vídeos, relatórios, reuniões.</li>
+<li>Verba de anúncio paga direto na plataforma, no seu cartão, separada do valor da agência.</li>
+<li>Perfil, conta de anúncios, domínio e site sempre no seu nome, com a agência como administradora.</li>
+<li>Uma frase dizendo que as artes, textos e vídeos pagos passam a ser seus.</li>
+<li>Um relatório mensal com o que foi feito e o resultado.</li>
+</ul>
+<p>Agência séria aceita a maior parte disso sem problema. Se a resposta for "nunca mudamos o contrato", já é uma informação importante.</p>`
+  },
+  {
+    slug: "contrato-com-app-de-delivery",
+    titulo: "Contrato com app de delivery: comissão, repasse e mudança de regras",
+    descricao: "O que conferir nos termos do aplicativo de entrega antes de cadastrar seu restaurante ou loja: comissão, prazo de repasse, descontos, cancelamentos e mudança de regras.",
+    resumo: "Comissão, prazo de repasse, pedidos cancelados e regras que mudam sozinhas.",
+    corpo: `
+<p class="abre">Os termos de um aplicativo de entrega não são negociados: você aceita ou não entra. Mesmo assim, vale ler antes, porque eles decidem quanto sobra de cada pedido.</p>
+
+<h2>O que conferir</h2>
+<ul>
+<li><strong>Comissão por pedido.</strong> Quanto é, sobre qual valor (com ou sem a taxa de entrega) e se muda conforme o plano.</li>
+<li><strong>Taxa de pagamento online.</strong> Muitas vezes é cobrada à parte da comissão.</li>
+<li><strong>Prazo de repasse.</strong> Em quantos dias o dinheiro cai na sua conta, e quanto custa receber antes.</li>
+<li><strong>Pedidos cancelados ou com reclamação.</strong> Quem paga quando o cliente diz que o pedido não chegou ou veio errado.</li>
+<li><strong>Promoções e cupons.</strong> Se você é obrigado a participar e quem paga o desconto.</li>
+<li><strong>Mudança de regras.</strong> Quase sempre o aplicativo pode mudar comissão e regras com um aviso. Veja com quanto tempo de antecedência.</li>
+<li><strong>Exclusividade.</strong> Se você fica proibido de vender por outros aplicativos ou pelo seu próprio canal.</li>
+</ul>
+
+<h2>Como se proteger</h2>
+<ul>
+<li>Faça a conta do preço com a comissão e as taxas. Muita gente vende no aplicativo com preço que dá prejuízo.</li>
+<li>Guarde uma cópia ou print dos termos e das taxas no dia do cadastro.</li>
+<li>Desconfie de vantagem em troca de exclusividade. Ela pode prender você a um canal só.</li>
+<li>Confira toda semana o extrato de repasses e conteste descontos que não reconhece.</li>
+</ul>
+<p>Se as regras mudarem e deixarem de valer a pena, os termos normalmente permitem sair. Ter um canal próprio, como pedidos pelo WhatsApp, deixa você menos dependente.</p>`
+  },
+  {
+    slug: "contrato-com-fornecedor-pedido-minimo",
+    titulo: "Contrato com fornecedor: pedido mínimo, prazo de entrega e defeito",
+    descricao: "Pedido mínimo, preço que muda, atraso sem multa e produto com defeito. O que conferir no contrato com fornecedor antes de assinar e o que pedir para mudar.",
+    resumo: "Pedido mínimo, atraso sem punição e o que fazer com produto com defeito.",
+    corpo: `
+<p class="abre">No contrato com fornecedor, o risco quase sempre fica com quem compra. Você se compromete a comprar, mas o fornecedor não se compromete a entregar no prazo.</p>
+
+<h2>Cláusulas para olhar com cuidado</h2>
+<ul>
+<li><strong>Pedido mínimo mensal.</strong> Se você vender menos, ainda tem que comprar, ou paga uma multa.</li>
+<li><strong>Preço "conforme tabela vigente".</strong> O fornecedor pode subir o preço quando quiser.</li>
+<li><strong>Prazo de entrega "estimado".</strong> Atraso não gera nenhuma consequência para ele.</li>
+<li><strong>Prazo curto para reclamar de defeito.</strong> Por exemplo, 48 horas depois da entrega.</li>
+<li><strong>Exclusividade.</strong> Você só pode comprar dele, mesmo se outro fizer mais barato.</li>
+</ul>
+
+<h2>O que a lei diz sobre defeito</h2>
+<p>Entre empresas vale, em geral, o Código Civil. Pelo artigo 445, quem compra tem 30 dias, contados da entrega, para reclamar de defeito escondido em produto (bem móvel). Se o defeito só aparece depois, o prazo conta de quando ele aparece, com limite de 180 dias. Um contrato que dá só 48 horas tenta encurtar isso.</p>
+
+<h2>O que pedir para mudar</h2>
+<ul>
+<li>Pedido mínimo menor, por trimestre em vez de mês, ou sem multa nos primeiros meses.</li>
+<li>Tabela de preços anexa ao contrato e reajuste só uma vez por ano, com índice definido.</li>
+<li>Prazo de entrega com desconto ou multa se atrasar.</li>
+<li>Prazo razoável para conferir a mercadoria e trocar o que vier com defeito, com o frete por conta do fornecedor.</li>
+<li>Sem exclusividade, ou exclusividade só em troca de um preço melhor por escrito.</li>
+</ul>`
+  },
+  {
+    slug: "como-cancelar-contrato-por-escrito",
+    titulo: "Como cancelar um contrato: aviso por escrito, prazo e prova",
+    descricao: "Para cancelar um contrato sem dor de cabeça: leia a cláusula de rescisão, mande o aviso por escrito no prazo certo e guarde a prova. Veja como fazer.",
+    resumo: "Ler a cláusula de rescisão, avisar por escrito no prazo e guardar a prova.",
+    corpo: `
+<p class="abre">Muita gente acha que cancelou um contrato e continua sendo cobrada. Quase sempre o motivo é o mesmo: o aviso não foi dado do jeito ou no prazo que o contrato pede.</p>
+
+<h2>Passo 1: leia a cláusula de rescisão</h2>
+<p>Procure por "rescisão", "resilição", "denúncia" ou "cancelamento". Anote três coisas:</p>
+<ul>
+<li>Com quantos dias de antecedência você precisa avisar.</li>
+<li>Como o aviso deve ser feito: por e-mail, por carta, para um endereço específico.</li>
+<li>Se existe multa e como ela é calculada.</li>
+</ul>
+<p>Confira também se o contrato tem <a href="/guias/renovacao-automatica-de-contrato/">renovação automática</a>. Se o prazo de aviso já passou, ele pode ter renovado por mais um período.</p>
+
+<h2>Passo 2: avise por escrito</h2>
+<p>Ligação e conversa no balcão são difíceis de provar. Mande por escrito, para o canal que o contrato indica. Um aviso simples basta:</p>
+<p><em>"Comunico que não tenho interesse em continuar o contrato nº [número], assinado em [data]. Conforme a cláusula [número], este aviso é feito com [X] dias de antecedência. Peço a confirmação do recebimento e da data de encerramento."</em></p>
+
+<h2>Passo 3: guarde a prova</h2>
+<ul>
+<li>E-mail: peça confirmação de leitura e guarde a resposta.</li>
+<li>Carta: mande com aviso de recebimento (AR) pelos Correios.</li>
+<li>Se a outra parte não responder, uma notificação extrajudicial pelo cartório dá mais força.</li>
+</ul>
+
+<h2>Se cobrarem multa alta demais</h2>
+<p>Se você já cumpriu boa parte do contrato, a multa pode ser reduzida. Veja o guia sobre <a href="/guias/multa-por-cancelar-contrato/">multa por cancelar contrato</a>. Para valores altos, vale conversar com um advogado antes de pagar.</p>`
   }
 ];
 
@@ -319,5 +466,5 @@ function outrosGuias(g) {
 const itemGuia = x => `<li><a href="/guias/${x.slug}/"><strong>${x.titulo}</strong><span>${x.resumo}</span></a></li>`;
 
 export const TITULO_LISTA = "Guias para ler contrato antes de assinar";
-export const DESCRICAO_LISTA = "Guias curtos, em português simples, sobre as cláusulas que mais prejudicam quem tem um negócio pequeno: multa, renovação automática, foro, reajuste, aluguel e mais.";
+export const DESCRICAO_LISTA = "Guias curtos, em português simples, sobre as cláusulas que mais prejudicam quem tem um negócio pequeno: multa, renovação automática, reajuste, aluguel, maquininha, agência, delivery, fornecedor e mais.";
 export const htmlDaLista = () => `<article class="guia"><h1>${TITULO_LISTA}</h1><p class="abre">As cláusulas que mais pegam quem tem um negócio pequeno, explicadas em português simples, com o que pedir para mudar.</p><ul class="lista-guias">${GUIAS.map(itemGuia).join("")}</ul>${CHAMADA}</article>`;

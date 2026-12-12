@@ -29,6 +29,8 @@ export function pedidoParte(texto, n, total) {
 Abaixo está a PARTE ${n} de ${total} de um contrato. As outras partes estão sendo lidas por outros assistentes.
 Leia esta parte inteira, palavra por palavra, até a última linha, e aponte TODAS as cláusulas dela que podem prejudicar quem vai assinar (a parte mais fraca).
 Não aponte coisas que podem estar em outras partes (por exemplo, anexos ou cláusulas que não aparecem aqui).
+Seja preciso: não use "total", "sempre" ou "sem seu conhecimento" se o texto traz ressalva ("quando aplicável", "salvo", "mediante aviso"). Se o contrato diz que a pessoa recebeu e leu um documento, não afirme que ela não teve acesso: aponte o risco de ficar presa a algo que talvez não tenha lido.
+Aponte também erros do próprio documento nesta parte: prazos que não somam, campos em branco ou de modelo (como [INDICAR...] ou XXXX) e dados que não batem.
 Procure principalmente:
 ${LISTA_RISCOS}
 ${FORMATO}
